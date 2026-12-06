@@ -3,7 +3,7 @@
 // and whether the town's beliefs were built on truths or lies — decides
 // what Ternwick believes at sunrise, and therefore all day.
 
-import { award, totalScore, bellwrightRank } from "./scoring.js";
+import { award, totalScore, bellwrightRank, scoreBreakdown } from "./scoring.js";
 
 export const FINALE_CHOICES = [
   {
@@ -52,40 +52,44 @@ export function drawEnding(ctx, state) {
   const ending = ENDINGS[state.ending];
   if (!ending) return;
   ctx.save();
-  ctx.fillStyle = "rgba(24,14,8,0.78)";
+  // a light dim, so the five lit answering bells stay visible above the panel
+  ctx.fillStyle = "rgba(24,14,8,0.52)";
   ctx.fillRect(0, 0, 1280, 480);
   ctx.fillStyle = "#fdf3da";
   ctx.strokeStyle = "#d9a441";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(190, 66, 900, 348, 16);
+  ctx.roundRect(230, 154, 820, 300, 16);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "#3a2410";
   ctx.font = "bold 30px Georgia, serif";
   ctx.textAlign = "center";
-  ctx.fillText(ending.title, 640, 122);
-  ctx.font = "16px Georgia, serif";
+  ctx.fillText(ending.title, 640, 198);
+  ctx.font = "15px Georgia, serif";
   const words = ending.body.split(" ");
   const lines = [];
   let line = "";
   for (const word of words) {
     const test = line ? `${line} ${word}` : word;
-    if (ctx.measureText(test).width > 800 && line) {
+    if (ctx.measureText(test).width > 740 && line) {
       lines.push(line);
       line = word;
     } else line = test;
   }
   if (line) lines.push(line);
-  lines.forEach((l, i) => ctx.fillText(l, 640, 160 + i * 23));
-  const y = 170 + lines.length * 23 + 16;
-  ctx.font = "bold 17px Georgia, serif";
-  ctx.fillText(`FINAL SCORE ${totalScore(state).toLocaleString("en-GB")}  —  ${bellwrightRank(state)}`, 640, y);
+  lines.forEach((l, i) => ctx.fillText(l, 640, 226 + i * 21));
+  const y = 236 + lines.length * 21 + 10;
+  const score = scoreBreakdown(state);
+  ctx.font = "bold 15px Georgia, serif";
+  ctx.fillText(score.lines.join("    "), 640, y);
+  ctx.font = "bold 20px Georgia, serif";
+  ctx.fillText(`FINAL SCORE ${totalScore(state).toLocaleString("en-GB")}  —  ${bellwrightRank(state)}`, 640, y + 30);
   ctx.font = "14px Georgia, serif";
-  ctx.fillText(`Truths told ${state.truths}   Lies told ${state.lies}   Bells tuned 5/5`, 640, y + 26);
+  ctx.fillText(`Truths told ${state.truths}   Lies told ${state.lies}   Bells tuned 5/5`, 640, y + 54);
   ctx.fillStyle = "#8a6a3b";
   ctx.font = "italic 14px Georgia, serif";
-  ctx.fillText("Press R to play again. Try the other ringing.", 640, y + 54);
+  ctx.fillText("Press R to play again. Try the other ringing.", 640, y + 78);
   ctx.textAlign = "left";
   ctx.restore();
 }

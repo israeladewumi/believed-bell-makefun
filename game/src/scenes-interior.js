@@ -3,10 +3,13 @@
 // decides what sunrise means. State shows in the paint: a steamed bell
 // shines, a set clock steadies, pollinated flowers open gold.
 
-import { dawnSky, speckle, hatch, cloudSea, lantern, bellShape, drawFigure, woodenFloor, makeRng } from "./paint.js";
+import { dawnSky, speckle, hatch, cloudSea, lantern, bellShape, drawFigure, woodenFloor, makeRng, airship, bunting, crateStack, gull } from "./paint.js";
 
 export function paintBarge(ctx, state, t) {
   dawnSky(ctx, 1280, 372, "#f6c177", "#eda25e", "#dd7e5e");
+  airship(ctx, 215, 66, 0.58, t);
+  gull(ctx, 430, 58, 0.85);
+  gull(ctx, 1010, 50, 0.75);
   cloudSea(ctx, 300, 1280, 23);
   // hull and deck
   ctx.fillStyle = "#7a4a28";
@@ -34,7 +37,31 @@ export function paintBarge(ctx, state, t) {
   ctx.lineTo(160, 300);
   ctx.moveTo(635, 34);
   ctx.lineTo(1120, 300);
+  ctx.moveTo(635, 120);
+  ctx.lineTo(240, 300);
+  ctx.moveTo(635, 120);
+  ctx.lineTo(1040, 300);
   ctx.stroke();
+  // ratlines up the shrouds, and a stitched patch on the sail
+  ctx.lineWidth = 1.4;
+  for (let i = 1; i <= 5; i++) {
+    const u = i / 6;
+    ctx.beginPath();
+    ctx.moveTo(635 - 395 * u, 120 + 180 * u);
+    ctx.lineTo(635 - 475 * u, 34 + 266 * u);
+    ctx.moveTo(635 + 405 * u, 120 + 180 * u);
+    ctx.lineTo(635 + 485 * u, 34 + 266 * u);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#e8d3ac";
+  ctx.fillRect(716, 118, 44, 34);
+  ctx.strokeStyle = "#a8763a";
+  ctx.setLineDash([4, 3]);
+  ctx.strokeRect(716, 118, 44, 34);
+  ctx.setLineDash([]);
+  // lanterns hung along the rigging
+  lantern(ctx, 430, 196, t, 0.7);
+  lantern(ctx, 845, 190, t, 0.7);
   ctx.fillStyle = "#c9553e";
   ctx.beginPath();
   ctx.moveTo(642, 36);
@@ -99,6 +126,33 @@ export function paintBarge(ctx, state, t) {
   ctx.beginPath();
   ctx.arc(522, 248 + (Math.sin(t * 3) * 3 + 3), 4, 0, Math.PI * 2);
   ctx.fill();
+  // cargo crates and a coiled rope crowd the deck by the tap
+  crateStack(ctx, 540, 300, 23);
+  ctx.strokeStyle = "#d9b878";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(560, 328, 20, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(560, 328, 11, 0, Math.PI * 2);
+  ctx.stroke();
+  // the tea chest, stencilled with the harbour's worst-kept secret
+  ctx.fillStyle = "#6a4526";
+  ctx.fillRect(698, 268, 86, 40);
+  ctx.strokeStyle = "#3a2a1a";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(698, 268, 86, 40);
+  ctx.beginPath();
+  ctx.moveTo(698, 282);
+  ctx.lineTo(784, 282);
+  ctx.stroke();
+  ctx.fillStyle = "#f3d27a";
+  ctx.font = "bold 12px Georgia, serif";
+  ctx.fillText("TEA", 728, 300);
+  ctx.fillStyle = "#7fae4c";
+  ctx.beginPath();
+  ctx.ellipse(712, 296, 6, 3.4, -0.6, 0, Math.PI * 2);
+  ctx.fill();
   // tea table, cups, scarf
   ctx.fillStyle = "#6a4526";
   ctx.fillRect(980, 300, 170, 14);
@@ -106,6 +160,16 @@ export function paintBarge(ctx, state, t) {
   for (const cx of [1000, 1040, 1080]) {
     ctx.fillRect(cx, 286, 20, 14);
   }
+  ctx.save();
+  ctx.strokeStyle = "rgba(255,250,240,0.75)";
+  ctx.lineWidth = 2.4;
+  for (const cx of [1010, 1050]) {
+    ctx.beginPath();
+    ctx.moveTo(cx, 282);
+    ctx.quadraticCurveTo(cx + Math.sin(t * 2 + cx) * 4, 268, cx, 256);
+    ctx.stroke();
+  }
+  ctx.restore();
   if (!state.taken["barge-scarf"]) {
     ctx.fillStyle = "#c95f7a";
     ctx.beginPath();
@@ -240,6 +304,59 @@ export function paintVault(ctx, state, t) {
   ctx.fillStyle = "#2a4a6a";
   ctx.font = "bold 11px Georgia, serif";
   ctx.fillText("notes: drifts 9 min/wk", 1036, 278);
+  // oil can and a shelf of dated tins beside the clock
+  ctx.fillStyle = "#2a1a2a";
+  ctx.fillRect(758, 302, 96, 10);
+  ctx.fillStyle = "#b87333";
+  ctx.beginPath();
+  ctx.ellipse(786, 288, 13, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillRect(794, 272, 16, 5);
+  ctx.strokeStyle = "#7a4a1e";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.arc(786, 280, 9, Math.PI, Math.PI * 2);
+  ctx.stroke();
+  for (let i = 0; i < 3; i++) {
+    ctx.fillStyle = ["#8a6a3b", "#a8763a", "#c9973f"][i];
+    ctx.fillRect(812 + i * 15, 284, 11, 18);
+  }
+  ctx.fillStyle = "#f3d27a";
+  ctx.font = "bold 10px Georgia, serif";
+  ctx.fillText("oil, weekly", 762, 262);
+  // a pinned star chart and hanging counterweights dress the walls
+  ctx.fillStyle = "#2a3a5a";
+  ctx.fillRect(118, 92, 150, 104);
+  ctx.strokeStyle = "#c9b8e8";
+  ctx.lineWidth = 2;
+  ctx.strokeRect(118, 92, 150, 104);
+  ctx.fillStyle = "#f3e2c2";
+  for (const [sx, sy] of [[140, 116], [176, 104], [210, 128], [160, 150], [226, 162], [192, 178], [132, 172]]) {
+    ctx.beginPath();
+    ctx.arc(sx, sy, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.strokeStyle = "rgba(201,184,232,0.7)";
+  ctx.lineWidth = 1.4;
+  ctx.beginPath();
+  ctx.moveTo(140, 116);
+  ctx.lineTo(176, 104);
+  ctx.lineTo(210, 128);
+  ctx.lineTo(226, 162);
+  ctx.stroke();
+  ctx.fillStyle = "#f3e2c2";
+  ctx.font = "bold 10px Georgia, serif";
+  ctx.fillText("DAWN STARS", 152, 190);
+  ctx.strokeStyle = "#8a6a3b";
+  ctx.lineWidth = 2.5;
+  for (const wx of [1000, 1046]) {
+    ctx.beginPath();
+    ctx.moveTo(wx, 60);
+    ctx.lineTo(wx, 150);
+    ctx.stroke();
+    ctx.fillStyle = "#a8763a";
+    ctx.fillRect(wx - 9, 150, 18, 26);
+  }
   lantern(ctx, 180, 100, t, 1);
   lantern(ctx, 1120, 90, t, 0.9);
   woodenFloor(ctx, 340, 1280, 32, 15);
@@ -382,6 +499,51 @@ export function paintGarden(ctx, state, t) {
   ctx.fillStyle = "#4a7a8a";
   ctx.fillRect(650, 300, 44, 30);
   ctx.fillRect(692, 306, 22, 7);
+  // the rain barrel the vines lean toward, full of caught cloud-rain
+  ctx.fillStyle = "#7a8a9a";
+  ctx.fillRect(126, 268, 74, 62);
+  ctx.strokeStyle = "#4a5a6a";
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(126, 268, 74, 62);
+  ctx.beginPath();
+  ctx.moveTo(126, 288);
+  ctx.lineTo(200, 288);
+  ctx.moveTo(126, 310);
+  ctx.lineTo(200, 310);
+  ctx.stroke();
+  ctx.fillStyle = "#bcd3e8";
+  ctx.beginPath();
+  ctx.ellipse(163, 268, 36, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#4a7fc9";
+  ctx.beginPath();
+  ctx.arc(163, 252 + (Math.sin(t * 2.6) * 3 + 3), 3.6, 0, Math.PI * 2);
+  ctx.fill();
+  // pots in a row, and two butterflies over the beds
+  for (const [px, pc] of [[440, "#c9553e"], [472, "#e8c87a"], [504, "#7fae4c"]]) {
+    ctx.fillStyle = "#a85a3a";
+    ctx.beginPath();
+    ctx.moveTo(px, 330);
+    ctx.lineTo(px + 24, 330);
+    ctx.lineTo(px + 20, 308);
+    ctx.lineTo(px + 4, 308);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = pc;
+    ctx.beginPath();
+    ctx.arc(px + 12, 302, 6, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  for (let i = 0; i < 2; i++) {
+    const bx = 660 + ((t * 22 + i * 130) % 200);
+    const by = 210 + Math.sin(t * 3 + i * 2.4) * 16;
+    const flap = Math.sin(t * 14 + i) * 0.5;
+    ctx.fillStyle = i ? "#c95f7a" : "#f3d27a";
+    ctx.beginPath();
+    ctx.ellipse(bx - 6, by, 7, 4.4, -0.5 - flap, 0, Math.PI * 2);
+    ctx.ellipse(bx + 6, by, 7, 4.4, 0.5 + flap, 0, Math.PI * 2);
+    ctx.fill();
+  }
   lantern(ctx, 150, 110, t, 0.9);
   drawFigure(ctx, 297, 348, {
     skin: "#a06a42", coat: "#5a7a3a", trim: "#e8c87a", trousers: "#6a5a3a",
@@ -462,8 +624,14 @@ export function paintGate(ctx, state, t) {
     ctx.fill();
   }
   woodenFloor(ctx, 338, 1280, 34, 19);
-  // neighbours gathering at the edges, silhouettes in dawn light
-  drawFigure(ctx, 190, 350, { skin: "#c98a5a", coat: "#7a4a28", hair: "#e8e0d0", hat: "beard", mood: "smile", scale: 0.9 });
-  drawFigure(ctx, 1080, 350, { skin: "#5a3a26", coat: "#2e4a5a", hair: "#1a120a", hat: "captain", mood: "joy", scale: 0.9 });
+  // bunting under the beam and lanterns on the pillars
+  bunting(ctx, 492, 132, 788, 132, 20);
+  lantern(ctx, 457, 196, t, 0.9);
+  lantern(ctx, 823, 196, t, 0.9);
+  // neighbours gathered on the right in dawn light, clear of the finale
+  // choices, which sit on the left
+  drawFigure(ctx, 985, 350, { skin: "#7a4a2e", coat: "#7a9e7e", skirt: "#5a7a5e", hair: "#1a120a", hat: "scarf", mood: "smile", scale: 0.88 });
+  drawFigure(ctx, 1085, 350, { skin: "#c98a5a", coat: "#7a4a28", hair: "#e8e0d0", hat: "beard", mood: "smile", scale: 0.92 });
+  drawFigure(ctx, 1175, 350, { skin: "#5a3a26", coat: "#2e4a5a", hair: "#1a120a", hat: "captain", mood: "joy", scale: 0.92 });
   speckle(ctx, 97, 0, 0, 1280, 372, 520, "#8a5a20", 0.06);
 }

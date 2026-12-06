@@ -2,11 +2,10 @@
 // Each state is a moment a real player passes through — beliefs decided,
 // bells tuned, satchel full — arranged so a still frame sells the game:
 // cover (Market Row dialogue), barge (combining objects), board (the
-// Sayings Journal), climax (the Dawn Gate finale).
+// Sayings Journal at 17/18), climax (the Dawn Gate ending, bells lit).
 
 import { giveItem, setBelief } from "./state.js";
 import { DIALOGUES, availableChoices } from "./dialogue.js";
-import { FINALE_CHOICES } from "./endings.js";
 
 function decide(state, slot, kind, text) {
   setBelief(state, slot, kind, text);
@@ -29,18 +28,22 @@ function stageCover(state) {
     pollinated: true, vaultOpen: true, clockSet: true, clapperFitted: true, bargeSteamed: true,
   });
   state.taken = { "loft-tablet": true, "loft-thimble": true, "market-ribbon": true, "market-seeds": true, "barge-kettle": true, "barge-scarf": true, "garden-jar": true };
-  state.clues = { "frayed-rope": "x", "dawn-coming": "x", "clapper-in-nets": "x", "market-rule": "x", "clock-truth": "x" };
+  state.clues = { "frayed-rope": "x", "dawn-coming": "x", "clapper-in-nets": "x", "market-rule": "x", "clock-truth": "x", "bronze-sound": "x", "net-knots": "x", "seed-warmth": "x", "tea-leaf": "x" };
   decide(state, "odo.curse", "truth", "The rope frayed; there is no curse.");
   decide(state, "odo.dawn", "truth", "Dawn keeps the chart's hour.");
+  decide(state, "odo.bronze", "truth", "The loft bronze is sound; the castings sing.");
   decide(state, "ila.brass", "truth", "Brass in a net is lost property, not weather.");
   decide(state, "ila.storm", "truth", "Wind shook the nets; the storm came from the sea.");
+  decide(state, "ila.knots", "truth", "Double knots hold in a gale.");
   decide(state, "sef.ribbon", "truth", "A sealed order outranks a superstition.");
+  decide(state, "sef.seeds", "truth", "Dawn-bell seeds wake warm, or sleep.");
   decide(state, "noor.vault", "truth", "The vault is dry; the chart and notes agree.");
+  decide(state, "noor.tea", "truth", "Harbour tea is cloud-leaf and rainwater.");
   decide(state, "noor.dawn", "lie", "Sailing moved to first bell.");
   decide(state, "keeper.clock", "lie", "The clock is perfect and said so.");
   decide(state, "gardener.bees", "lie", "Bees sting only liars.");
   state.bells = { loft: true, market: false, barge: true, vault: true, garden: true };
-  state.baseScore = 4100;
+  state.baseScore = 4650;
   state.dialogue = {
     npc: "sef",
     speaker: DIALOGUES.sef.speaker,
@@ -60,17 +63,18 @@ function stageBarge(state) {
     kettleFilled: true, jarCalmed: true, vaultOpen: true, clockSet: true, clapperFitted: true,
   });
   state.taken = { "loft-tablet": true, "loft-thimble": true, "market-ribbon": true, "market-seeds": true, "barge-kettle": true, "barge-scarf": true, "garden-jar": true };
-  state.clues = { "frayed-rope": "x", "dawn-coming": "x", "clapper-in-nets": "x", "market-rule": "x" };
+  state.clues = { "frayed-rope": "x", "dawn-coming": "x", "clapper-in-nets": "x", "market-rule": "x", "tea-leaf": "x" };
   decide(state, "odo.curse", "truth", "The rope frayed; there is no curse.");
   decide(state, "ila.brass", "truth", "Brass in a net is lost property, not weather.");
   decide(state, "ila.storm", "lie", "A spoon rung at midnight called the storm.");
   decide(state, "sef.ribbon", "truth", "A sealed order outranks a superstition.");
   decide(state, "sef.dawn", "truth", "The market bell rings at the chart's dawn.");
   decide(state, "noor.vault", "truth", "The vault is dry; the chart and notes agree.");
+  decide(state, "noor.tea", "truth", "Harbour tea is cloud-leaf and rainwater.");
   decide(state, "keeper.clock", "lie", "The clock is perfect and said so.");
   decide(state, "gardener.bees", "lie", "Bees sting only liars.");
   state.bells = { loft: true, market: true, barge: false, vault: true, garden: false };
-  state.baseScore = 3155;
+  state.baseScore = 3400;
   state.combineFirst = "kettle";
   state.dialogue = {
     npc: "noor",
@@ -85,8 +89,11 @@ function stageBoard(state) {
   stageCover(state);
   decide(state, "sef.dawn", "truth", "The market bell rings at the chart's dawn.");
   decide(state, "keeper.key", "truth", "Noor lent the key; Wren knocked twice.");
+  decide(state, "keeper.gears", "truth", "The gears are oiled weekly, by Anselm.");
+  decide(state, "gardener.dawn", "lie", "The garden wakes at Moss's whistle.");
+  visitAll(state, ["gate"]);
   state.bells = { loft: true, market: true, barge: true, vault: true, garden: false };
-  state.baseScore = 4455;
+  state.baseScore = 5300;
   state.dialogue = null;
   state.showJournal = true;
   state.forcedLabels = [];
@@ -103,28 +110,29 @@ function stageClimax(state) {
     pollinated: true, vaultOpen: true, clockSet: true, clapperFitted: true, bargeSteamed: true,
   });
   state.taken = { "loft-tablet": true, "loft-thimble": true, "market-ribbon": true, "market-seeds": true, "barge-kettle": true, "barge-scarf": true, "garden-jar": true };
-  state.clues = { "frayed-rope": "x", "dawn-coming": "x", "clapper-in-nets": "x", "market-rule": "x", "clock-truth": "x", "sunrise-near": "x" };
+  state.clues = { "frayed-rope": "x", "dawn-coming": "x", "clapper-in-nets": "x", "market-rule": "x", "clock-truth": "x", "sunrise-near": "x", "bronze-sound": "x", "net-knots": "x", "seed-warmth": "x", "tea-leaf": "x", "gear-oil": "x", "rain-barrel": "x" };
   decide(state, "odo.curse", "truth", "The rope frayed; there is no curse.");
   decide(state, "odo.dawn", "truth", "Dawn keeps the chart's hour.");
+  decide(state, "odo.bronze", "truth", "The loft bronze is sound; the castings sing.");
   decide(state, "ila.brass", "truth", "Brass in a net is lost property, not weather.");
   decide(state, "ila.storm", "truth", "Wind shook the nets; the storm came from the sea.");
+  decide(state, "ila.knots", "truth", "Double knots hold in a gale.");
   decide(state, "sef.ribbon", "truth", "A sealed order outranks a superstition.");
   decide(state, "sef.dawn", "truth", "The market bell rings at the chart's dawn.");
+  decide(state, "sef.seeds", "truth", "Dawn-bell seeds wake warm, or sleep.");
   decide(state, "noor.vault", "truth", "The vault is dry; the chart and notes agree.");
+  decide(state, "noor.tea", "truth", "Harbour tea is cloud-leaf and rainwater.");
   decide(state, "noor.dawn", "lie", "Sailing moved to first bell.");
   decide(state, "keeper.clock", "truth", "The clock drifts; reset it by the chart.");
   decide(state, "keeper.key", "truth", "Noor lent the key; Wren knocked twice.");
+  decide(state, "keeper.gears", "truth", "The gears are oiled weekly, by Anselm.");
   decide(state, "gardener.bees", "lie", "Bees sting only liars.");
   decide(state, "gardener.dawn", "lie", "The garden wakes at Moss's whistle.");
   state.bells = { loft: true, market: true, barge: true, vault: true, garden: true };
-  state.baseScore = 4980;
-  state.dialogue = {
-    finale: true,
-    speaker: "The Dawn Bell",
-    text: "Five bells answer. The sun is listening. What will Ternwick believe at sunrise?",
-    choices: FINALE_CHOICES,
-  };
-  state.forcedLabels = ["gate-dawn-bell", "gate-exit-loft"];
+  state.baseScore = 5850;
+  state.dialogue = null;
+  state.ending = "dawn-chorus";
+  state.forcedLabels = [];
 }
 
 export function applyStaging(state, shotName) {

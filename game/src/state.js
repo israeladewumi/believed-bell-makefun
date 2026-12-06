@@ -5,16 +5,22 @@
 export const BELIEF_SLOTS = [
   { id: "odo.curse", npc: "Master Odo", topic: "the loft bell's curse" },
   { id: "odo.dawn", npc: "Master Odo", topic: "when dawn really comes" },
+  { id: "odo.bronze", npc: "Master Odo", topic: "the loft's new bronze" },
   { id: "ila.brass", npc: "Ila the net-mender", topic: "whether brass draws storms" },
   { id: "ila.storm", npc: "Ila the net-mender", topic: "the storm of last spring" },
+  { id: "ila.knots", npc: "Ila the net-mender", topic: "which knots hold in a gale" },
   { id: "sef.ribbon", npc: "Sef the stallholder", topic: "blue ribbons and luck" },
   { id: "sef.dawn", npc: "Sef the stallholder", topic: "when the market may open" },
+  { id: "sef.seeds", npc: "Sef the stallholder", topic: "whether seeds wake in the cold" },
   { id: "noor.vault", npc: "Captain Noor", topic: "whether the vault is flooded" },
   { id: "noor.dawn", npc: "Captain Noor", topic: "the barge's sailing hour" },
+  { id: "noor.tea", npc: "Captain Noor", topic: "what harbour tea is brewed with" },
   { id: "keeper.clock", npc: "Keeper Anselm", topic: "the vault clock's setting" },
   { id: "keeper.key", npc: "Keeper Anselm", topic: "who may hold the copper key" },
+  { id: "keeper.gears", npc: "Keeper Anselm", topic: "whether the gears need oil" },
   { id: "gardener.bees", npc: "Moss the gardener", topic: "whether bees sting at dawn" },
   { id: "gardener.dawn", npc: "Moss the gardener", topic: "when the garden wakes" },
+  { id: "gardener.rain", npc: "Moss the gardener", topic: "whether rain feeds the vines" },
 ];
 
 export const BELL_IDS = ["loft", "market", "barge", "vault", "garden"];

@@ -359,3 +359,137 @@ export function woodenFloor(ctx, y, w, h, seed = 3) {
   ctx.restore();
   speckle(ctx, seed, 0, y, w, h, 220, "#5a3a1a", 0.12);
 }
+
+// A sky-harbour airship drifting over the rooftops, envelope, gondola and
+// a wake of dawn cloud. Drawn small and warm so scenes feel inhabited.
+export function airship(ctx, x, y, scale = 1, t = 0) {
+  const bob = Math.sin(t * 0.7 + x * 0.01) * 3 * scale;
+  ctx.save();
+  ctx.translate(x, y + bob);
+  ctx.scale(scale, scale);
+  ctx.fillStyle = "#e8a06a";
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 86, 26, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#c9553e";
+  ctx.beginPath();
+  ctx.moveTo(-86, 0);
+  ctx.lineTo(-108, -16);
+  ctx.lineTo(-104, 0);
+  ctx.lineTo(-108, 16);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "rgba(120,60,30,0.55)";
+  ctx.lineWidth = 2;
+  for (const bx of [-48, 0, 48]) {
+    ctx.beginPath();
+    ctx.ellipse(bx, 0, 10, 25, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+  ctx.strokeStyle = "#5a3a22";
+  ctx.beginPath();
+  ctx.moveTo(-30, 20);
+  ctx.lineTo(-18, 34);
+  ctx.moveTo(30, 20);
+  ctx.lineTo(18, 34);
+  ctx.stroke();
+  ctx.fillStyle = "#7a4a28";
+  ctx.fillRect(-26, 34, 52, 14);
+  ctx.fillStyle = "#f3d27a";
+  for (const wx of [-16, -4, 8]) ctx.fillRect(wx, 38, 7, 6);
+  ctx.fillStyle = "rgba(249,227,192,0.8)";
+  ctx.beginPath();
+  ctx.ellipse(-120, 10, 26, 7, 0, 0, Math.PI * 2);
+  ctx.ellipse(-148, 14, 18, 5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+// Paper bunting on a sagging string between two points.
+export function bunting(ctx, x1, y1, x2, y2, sag = 26) {
+  const colours = ["#c9553e", "#f3d27a", "#2e7d74", "#e8836b", "#f3e2c2"];
+  ctx.save();
+  ctx.strokeStyle = "rgba(90,58,34,0.75)";
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.quadraticCurveTo((x1 + x2) / 2, Math.max(y1, y2) + sag, x2, y2);
+  ctx.stroke();
+  const n = Math.max(4, Math.floor(Math.abs(x2 - x1) / 34));
+  for (let i = 0; i < n; i++) {
+    const u = (i + 0.5) / n;
+    const px = x1 + (x2 - x1) * u;
+    const py = y1 + (y2 - y1) * u + sag * 2 * u * (1 - u);
+    ctx.fillStyle = colours[i % colours.length];
+    ctx.beginPath();
+    ctx.moveTo(px - 8, py);
+    ctx.lineTo(px + 8, py);
+    ctx.lineTo(px, py + 15);
+    ctx.closePath();
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// A stack of market crates and sacks, goods spilling a little.
+export function crateStack(ctx, x, y, seed = 5) {
+  const rng = makeRng(seed);
+  ctx.save();
+  for (const [cx, cy, w, h] of [[0, 0, 54, 40], [58, 6, 48, 34], [14, -34, 44, 34]]) {
+    ctx.fillStyle = "#a8763a";
+    ctx.fillRect(x + cx, y + cy, w, h);
+    ctx.strokeStyle = "#5a3a22";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x + cx, y + cy, w, h);
+    ctx.beginPath();
+    ctx.moveTo(x + cx, y + cy + h / 2);
+    ctx.lineTo(x + cx + w, y + cy + h / 2);
+    ctx.stroke();
+  }
+  const goods = ["#c9553e", "#f3d27a", "#7fae4c", "#c95f7a"];
+  for (let i = 0; i < 9; i++) {
+    ctx.fillStyle = goods[Math.floor(rng() * goods.length)];
+    ctx.beginPath();
+    ctx.arc(x + 18 + rng() * 36, y - 38 - rng() * 6, 5.5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#d9c49a";
+  ctx.beginPath();
+  ctx.ellipse(x + 122, y + 22, 17, 20, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#8a6a3b";
+  ctx.beginPath();
+  ctx.moveTo(x + 108, y + 8);
+  ctx.quadraticCurveTo(x + 122, y + 2, x + 136, y + 8);
+  ctx.stroke();
+  ctx.restore();
+}
+
+// A rooftop chimney with a curl of morning smoke.
+export function chimney(ctx, x, y, t = 0) {
+  ctx.save();
+  ctx.fillStyle = "#8a5a4a";
+  ctx.fillRect(x, y, 20, 34);
+  ctx.fillStyle = "#6a4234";
+  ctx.fillRect(x - 3, y - 5, 26, 8);
+  ctx.fillStyle = "rgba(253,243,218,0.75)";
+  for (let i = 0; i < 3; i++) {
+    const sway = Math.sin(t * 0.9 + i * 1.7 + x) * 4;
+    ctx.beginPath();
+    ctx.ellipse(x + 10 + sway + i * 7, y - 16 - i * 13, 8 + i * 4, 5 + i * 2, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// A harbour gull, two arcs and a body.
+export function gull(ctx, x, y, scale = 1) {
+  ctx.save();
+  ctx.strokeStyle = "#fff3d0";
+  ctx.lineWidth = 2.4 * scale;
+  ctx.beginPath();
+  ctx.arc(x - 10 * scale, y, 10 * scale, Math.PI * 1.1, Math.PI * 1.9);
+  ctx.arc(x + 10 * scale, y, 10 * scale, Math.PI * 1.1, Math.PI * 1.9);
+  ctx.stroke();
+  ctx.restore();
+}

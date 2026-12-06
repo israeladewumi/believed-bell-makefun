@@ -1,5 +1,5 @@
 // The Sayings Journal: Ternwick's belief board.
-// Twelve slots, one per neighbourly conviction, each stamped TRUTH or LIE
+// Eighteen slots, three per neighbour, each stamped TRUTH or LIE
 // with the exact words Wren left behind. Below: rooms cleared, clues read,
 // and the score arithmetic in full. Press J to open or close.
 
@@ -23,34 +23,35 @@ export function drawJournal(ctx, state) {
   ctx.fillText("SAYINGS JOURNAL — what Ternwick believes", 70, 68);
   ctx.font = "italic 14px Georgia, serif";
   ctx.fillText("Everyone believes the last thing you told them. These are the last things.", 70, 90);
-  // belief grid: 2 columns x 6 rows
+  // belief grid: 3 columns x 6 rows, one column-pair per neighbour trio
   BELIEF_SLOTS.forEach((slot, i) => {
-    const col = i % 2;
-    const row = Math.floor(i / 2);
-    const x = 70 + col * 590;
-    const y = 108 + row * 44;
+    const col = i % 3;
+    const row = Math.floor(i / 3);
+    const x = 66 + col * 392;
+    const y = 102 + row * 44;
     const belief = state.beliefs[slot.id];
     ctx.fillStyle = belief.decided ? (belief.kind === "truth" ? "#e4f0e0" : "#f6e0d8") : "#efe6d0";
     ctx.strokeStyle = "#b89a6a";
     ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.roundRect(x, y, 560, 38, 7);
+    ctx.roundRect(x, y, 376, 38, 7);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = "#3a2410";
-    ctx.font = "bold 13px Georgia, serif";
-    ctx.fillText(`${slot.npc} — ${slot.topic}`, x + 10, y + 16);
-    ctx.font = "12px Georgia, serif";
-    ctx.fillText(belief.text, x + 10, y + 31);
+    ctx.font = "bold 12px Georgia, serif";
+    ctx.fillText(`${slot.npc} — ${slot.topic}`, x + 9, y + 15);
+    ctx.font = "11px Georgia, serif";
+    ctx.fillText(belief.text, x + 9, y + 30);
     ctx.font = "bold 12px Georgia, serif";
     ctx.fillStyle = belief.decided ? (belief.kind === "truth" ? "#2e7d74" : "#a83e2e") : "#8a7a5a";
-    ctx.fillText(belief.decided ? belief.kind.toUpperCase() : "UNDECIDED", x + 468, y + 24);
+    const stamp = belief.decided ? belief.kind.toUpperCase() : "UNDECIDED";
+    ctx.fillText(stamp, x + 376 - ctx.measureText(stamp).width - 10, y + 24);
   });
   // footer: progression + score
-  const fy = 108 + 6 * 44 + 14;
+  const fy = 102 + 6 * 44 + 16;
   ctx.fillStyle = "#3a2410";
   ctx.font = "bold 15px Georgia, serif";
-  ctx.fillText(`BELIEFS ${beliefsDecided(state)}/12   BELLS ${bellsTuned(state)}/5   ROOMS ${roomsVisited(state)}/7   CLUES ${Object.keys(state.clues).length}`, 70, fy);
+  ctx.fillText(`BELIEFS ${beliefsDecided(state)}/${BELIEF_SLOTS.length}   BELLS ${bellsTuned(state)}/5   ROOMS ${roomsVisited(state)}/7   CLUES ${Object.keys(state.clues).length}`, 70, fy);
   const roomsLine = ROOM_ORDER.map((id) => `${state.flags.visited[id] ? "[x]" : "[ ]"} ${ROOMS[id].name}`).join("   ");
   ctx.font = "12px Georgia, serif";
   ctx.fillText(roomsLine, 70, fy + 20);

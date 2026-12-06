@@ -2,7 +2,7 @@
 // Wren apprentices, lantern-lit Market Row, and Ila's net-mender's yard.
 // Props sit where their hotspots sit, so what looks usable is usable.
 
-import { dawnSky, speckle, hatch, cloudSea, roofTiles, lantern, bellShape, drawFigure, woodenFloor, makeRng } from "./paint.js";
+import { dawnSky, speckle, hatch, cloudSea, roofTiles, lantern, bellShape, drawFigure, woodenFloor, makeRng, airship, bunting, crateStack, chimney, gull } from "./paint.js";
 
 export function paintLoft(ctx, state, t) {
   // warm timber interior, window light from the right
@@ -90,11 +90,74 @@ export function paintLoft(ctx, state, t) {
     ctx.fill();
     ctx.fillRect(937, 296, 26, 8);
   }
-  // tools and castings on the wall
+  // tools and castings on the wall: three small bells from the new pour
   ctx.fillStyle = "#7a4a28";
   ctx.fillRect(60, 90, 170, 110);
-  bellShape(ctx, 80, 105, 52, 52, "#a8763a", false);
-  bellShape(ctx, 150, 105, 52, 52, "#b8863f", false);
+  bellShape(ctx, 72, 108, 46, 46, "#a8763a", false);
+  bellShape(ctx, 124, 108, 46, 46, "#b8863f", false);
+  bellShape(ctx, 176, 108, 46, 46, "#c9973f", false);
+  ctx.fillStyle = "#f3e2c2";
+  ctx.font = "bold 11px Georgia, serif";
+  ctx.fillText("new pour — tap them", 82, 182);
+  // hanging tools under the castings board
+  ctx.strokeStyle = "#d9d0c0";
+  ctx.lineWidth = 3;
+  for (const tx of [84, 112, 140, 168, 196]) {
+    ctx.beginPath();
+    ctx.moveTo(tx, 212);
+    ctx.lineTo(tx + 4, 236);
+    ctx.stroke();
+    ctx.fillStyle = "#8a6a3b";
+    ctx.fillRect(tx - 2, 204, 8, 10);
+  }
+  // shelf of jars, moulds and bronze ingots by the window
+  ctx.fillStyle = "#5a3a22";
+  ctx.fillRect(826, 196, 190, 12);
+  ctx.fillRect(826, 248, 190, 12);
+  for (const [jx, jc] of [[840, "#7fae4c"], [868, "#c95f7a"], [896, "#e8c87a"], [924, "#4a7fc9"]]) {
+    ctx.fillStyle = jc;
+    ctx.fillRect(jx, 172, 18, 24);
+    ctx.fillStyle = "#3a2a1a";
+    ctx.fillRect(jx + 3, 166, 12, 6);
+  }
+  ctx.fillStyle = "#c9973f";
+  for (let i = 0; i < 3; i++) ctx.fillRect(850 + i * 34, 232, 28, 14);
+  bellShape(ctx, 962, 214, 34, 34, "#a8763a", false);
+  // window light shaft across the floor
+  ctx.save();
+  ctx.fillStyle = "rgba(255,233,184,0.16)";
+  ctx.beginPath();
+  ctx.moveTo(1050, 210);
+  ctx.lineTo(1180, 210);
+  ctx.lineTo(1010, 348);
+  ctx.lineTo(880, 348);
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+  // rope coil and a sleeping cat by the bench
+  ctx.strokeStyle = "#d9b878";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.arc(450, 330, 22, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(450, 330, 12, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.fillStyle = "#4a3a2a";
+  ctx.beginPath();
+  ctx.ellipse(262, 338, 26, 11, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(240, 332, 9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(234, 326);
+  ctx.lineTo(232, 318);
+  ctx.lineTo(240, 324);
+  ctx.moveTo(246, 326);
+  ctx.lineTo(248, 318);
+  ctx.lineTo(252, 325);
+  ctx.fill();
   lantern(ctx, 430, 90, t, 1);
   lantern(ctx, 880, 90, t, 0.9);
   woodenFloor(ctx, 340, 1280, 32, 5);
@@ -112,12 +175,23 @@ export function paintMarket(ctx, state, t) {
   ctx.beginPath();
   ctx.arc(1050, 92, 44, 0, Math.PI * 2);
   ctx.fill();
+  airship(ctx, 470, 74, 0.92, t);
+  gull(ctx, 250, 52, 0.9);
+  gull(ctx, 880, 44, 0.8);
   ctx.fillStyle = "#c9704a";
   for (const [rx, rw] of [[40, 220], [300, 180], [700, 240], [980, 200]]) {
     roofTiles(ctx, rx, 96, rw, 70, "#b85c3e");
     ctx.fillStyle = "#e8c9a0";
     ctx.fillRect(rx + 14, 166, rw - 28, 90);
     ctx.fillStyle = "#c9704a";
+  }
+  chimney(ctx, 150, 108, t);
+  chimney(ctx, 800, 104, t);
+  chimney(ctx, 1075, 110, t);
+  // lit windows in the house walls, the town waking up
+  ctx.fillStyle = "#f7c95e";
+  for (const [wx, wy] of [[80, 190], [130, 210], [340, 196], [420, 214], [740, 192], [830, 212], [1020, 196], [1100, 214]]) {
+    ctx.fillRect(wx, wy, 16, 20);
   }
   cloudSea(ctx, 268, 1280, 13);
   // cobbled row
@@ -179,6 +253,53 @@ export function paintMarket(ctx, state, t) {
     ctx.fillRect(600 + i * 30, 278, 24, 24);
   }
   void rng;
+  // jars, a scale and hanging ribbons crowd the stall counter
+  for (const [jx, jc] of [[428, "#c95f7a"], [452, "#7fae4c"], [476, "#e8c87a"]]) {
+    ctx.fillStyle = jc;
+    ctx.fillRect(jx, 282, 16, 20);
+    ctx.fillStyle = "#5a3a22";
+    ctx.fillRect(jx + 2, 278, 12, 5);
+  }
+  ctx.strokeStyle = "#5a3a22";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  ctx.moveTo(530, 302);
+  ctx.lineTo(530, 272);
+  ctx.moveTo(512, 278);
+  ctx.lineTo(548, 278);
+  ctx.stroke();
+  ctx.fillStyle = "#c9973f";
+  ctx.beginPath();
+  ctx.ellipse(514, 286, 9, 4, 0, 0, Math.PI);
+  ctx.ellipse(546, 286, 9, 4, 0, 0, Math.PI);
+  ctx.fill();
+  ctx.lineWidth = 4;
+  for (const [rx2, rc] of [[668, "#c9553e"], [682, "#4a7fc9"], [696, "#f3d27a"]]) {
+    ctx.strokeStyle = rc;
+    ctx.beginPath();
+    ctx.moveTo(rx2, 206);
+    ctx.quadraticCurveTo(rx2 + 4, 232, rx2 - 2, 258);
+    ctx.stroke();
+  }
+  // dawn bunting over the stall, and the seed sacks stacked at its end
+  bunting(ctx, 300, 126, 680, 126, 30);
+  for (const [sx, sy] of [[704, 282], [738, 282], [721, 258]]) {
+    ctx.fillStyle = "#d9c49a";
+    ctx.beginPath();
+    ctx.ellipse(sx, sy + 12, 17, 15, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#8a6a3b";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(sx - 10, sy);
+    ctx.quadraticCurveTo(sx, sy - 5, sx + 10, sy);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#5a3a22";
+  ctx.font = "bold 10px Georgia, serif";
+  ctx.fillText("SOW WARM", 700, 250);
+  // fruit crates by the notice board
+  crateStack(ctx, 1128, 300, 41);
   // market bell on its post
   ctx.fillStyle = "#5a3a22";
   ctx.fillRect(825, 210, 16, 120);
@@ -217,9 +338,11 @@ export function paintMarket(ctx, state, t) {
   ctx.quadraticCurveTo(640, 120, 1280, 50);
   ctx.stroke();
   for (const lx of [180, 420, 660, 900, 1140]) lantern(ctx, lx, 84 + (lx % 3) * 6, t, 0.85);
-  // background shoppers for depth, kept clear of the vault door and board
+  // background shoppers for depth, kept left of the choice-chip zone so
+  // nobody is ever hidden behind the dialogue choices
   drawFigure(ctx, 92, 342, { skin: "#6a4a30", coat: "#8a6a9e", skirt: "#6a4a7e", hair: "#1a120a", hat: "scarf", mood: "smile", scale: 0.82 });
-  drawFigure(ctx, 1196, 340, { skin: "#e8b88a", coat: "#4a7a8a", trousers: "#3a3a4a", hair: "#5a3a22", hat: "straw", mood: "joy", scale: 0.8 });
+  drawFigure(ctx, 706, 348, { skin: "#e8b88a", coat: "#4a7a8a", trousers: "#3a3a4a", hair: "#5a3a22", hat: "straw", mood: "joy", scale: 0.8 });
+  drawFigure(ctx, 330, 350, { skin: "#a06a42", coat: "#e8836b", trousers: "#4a5a7a", hair: "#2a1a10", hat: "cap", mood: "joy", scale: 0.6 });
   drawFigure(ctx, 487, 350, {
     skin: "#a06a42", coat: "#a83e2e", trim: "#f3d27a", trousers: "#5a3a2a",
     hair: "#2a1a10", hat: "turban", mood: state.beliefs["sef.dawn"].decided ? "joy" : "stern",
@@ -266,9 +389,53 @@ export function paintYard(ctx, state, t) {
     ctx.fillText("something brass!", 350, 190);
     ctx.restore();
   }
+  // the mended net: a third frame, double knots and a green patch
+  ctx.fillStyle = "#5a3a22";
+  ctx.fillRect(700, 148, 12, 172);
+  ctx.fillRect(852, 148, 12, 172);
+  ctx.fillRect(700, 148, 164, 12);
+  ctx.strokeStyle = "rgba(240,230,200,0.85)";
+  ctx.lineWidth = 1.4;
+  for (let i = 0; i < 9; i++) {
+    ctx.beginPath();
+    ctx.moveTo(708 + i * 18, 162);
+    ctx.lineTo(708 + i * 18, 308);
+    ctx.stroke();
+  }
+  for (let j = 0; j < 7; j++) {
+    ctx.beginPath();
+    ctx.moveTo(706, 170 + j * 21);
+    ctx.quadraticCurveTo(782, 180 + j * 21, 858, 170 + j * 21);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "rgba(95,158,63,0.55)";
+  ctx.fillRect(758, 206, 62, 52);
+  ctx.strokeStyle = "#2e4a1a";
+  ctx.lineWidth = 2;
+  ctx.setLineDash([5, 4]);
+  ctx.strokeRect(758, 206, 62, 52);
+  ctx.setLineDash([]);
+  ctx.fillStyle = "#2e4a1a";
+  ctx.font = "bold 11px Georgia, serif";
+  ctx.fillText("mended", 768, 200);
+  // dye pots and a bucket by Ila's stool
+  for (const [px, pc] of [[520, "#2e7d74"], [552, "#c95f7a"]]) {
+    ctx.fillStyle = "#4a3a3a";
+    ctx.beginPath();
+    ctx.ellipse(px, 322, 15, 11, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = pc;
+    ctx.beginPath();
+    ctx.ellipse(px, 318, 12, 6, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.fillStyle = "#7a8a9a";
+  ctx.fillRect(1030, 300, 34, 36);
+  ctx.strokeStyle = "#4a5a6a";
+  ctx.strokeRect(1030, 300, 34, 36);
   // barrels, rope coils, gulls
   ctx.fillStyle = "#8a5a34";
-  for (const bx of [760, 820]) {
+  for (const bx of [896, 956]) {
     ctx.fillRect(bx, 272, 48, 62);
     ctx.strokeStyle = "#5a3a22";
     ctx.strokeRect(bx, 272, 48, 62);
@@ -276,10 +443,10 @@ export function paintYard(ctx, state, t) {
   ctx.strokeStyle = "#d9b878";
   ctx.lineWidth = 5;
   ctx.beginPath();
-  ctx.arc(960, 322, 30, 0, Math.PI * 2);
+  ctx.arc(1095, 322, 28, 0, Math.PI * 2);
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(960, 322, 18, 0, Math.PI * 2);
+  ctx.arc(1095, 322, 16, 0, Math.PI * 2);
   ctx.stroke();
   ctx.strokeStyle = "#fff3d0";
   ctx.lineWidth = 2.4;

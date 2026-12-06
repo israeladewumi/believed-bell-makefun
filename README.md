@@ -12,9 +12,9 @@ A point-and-click adventure set in Ternwick, a sky-harbour town above the clouds
 ## What is in the game
 
 - 7 rooms: Bell Loft, Market Row, Net-Mender's Yard, Tea Barge, Clock Vault, Rooftop Garden, Dawn Gate
-- 41 hotspots to look at, take from, talk to and use
+- 48 hotspots to look at, take from, talk to and use
 - 12 inventory objects, 3 combinations (wax tablet + ribbon, kettle + seeds, scarf + bee jar) and a chain of use-on puzzles
-- 12 beliefs to set across 6 neighbours, each stamped TRUTH or LIE in the Sayings Journal (press J)
+- 18 beliefs to set across 6 neighbours (three convictions each), every truth standing on a clue or object and every lie always available, each stamped TRUTH or LIE in the Sayings Journal (press J)
 - 5 bells to tune, then one ringing at the Dawn Gate
 - 3 endings: The Dawn Chorus, The Quiet Bell, The Lie That Rang
 - A visible score with its arithmetic on screen: base points, truth multiplier, total, and a Bellwright rank

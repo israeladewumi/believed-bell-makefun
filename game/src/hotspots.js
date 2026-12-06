@@ -12,6 +12,7 @@ export const HOTSPOTS = [
   { id: "loft-window", room: "loft", x: 1030, y: 60, w: 170, h: 150, label: "Loft Window", standX: 1100, kind: "look", clue: "dawn-coming", look: "Through the window: cloud-sea, lanterns, and the first grey seam of dawn. The bells must ring before it opens." },
   { id: "loft-exit-market", room: "loft", x: 1150, y: 230, w: 110, h: 130, label: "Stairs to Market Row", standX: 1160, kind: "exit", to: "market", look: "Stairs down to Market Row, where Sef is already arguing with the dark." },
   { id: "loft-exit-gate", room: "loft", x: 20, y: 230, w: 110, h: 130, label: "Ladder to Dawn Gate", standX: 120, kind: "exit", to: "gate", look: "The ladder to the Dawn Gate. Five tuned bells, then one sunrise to ring in." },
+  { id: "loft-castings", room: "loft", x: 60, y: 90, w: 170, h: 110, label: "Small Castings", standX: 170, kind: "look", clue: "bronze-sound", look: "Three small bells from the new pour, hung to cool. You tap one with a knuckle: it sings, clear and true. Sound bronze, whatever Odo fears." },
 
   // ---- Market Row ------------------------------------------------------
   { id: "market-sef", room: "market", x: 430, y: 185, w: 115, h: 165, label: "Sef the Stallholder", standX: 560, kind: "talk", npc: "sef", look: "Sef sells ribbons, seeds and opinions. Today he is certain about all three." },
@@ -23,11 +24,14 @@ export const HOTSPOTS = [
   { id: "market-exit-yard", room: "market", x: 1150, y: 230, w: 110, h: 130, label: "Lane to Net Yard", standX: 1150, kind: "exit", to: "yard", look: "A lane smelling of tar and salt, down to Ila's yard." },
   { id: "market-exit-barge", room: "market", x: 1130, y: 60, w: 130, h: 110, label: "Gangplank to Tea Barge", standX: 1130, kind: "exit", to: "barge", look: "The gangplank to Noor's tea barge, rocking gently on cloud." },
   { id: "market-vault-door", room: "market", x: 130, y: 120, w: 130, h: 230, label: "Vault Door (copper lock)", standX: 270, kind: "use", look: "The Clock Vault door. A copper lock, a copper key somewhere, and Anselm inside with the town's one true hour." },
+  { id: "market-seed-sacks", room: "market", x: 700, y: 262, w: 92, h: 46, label: "Seed Sacks", standX: 735, kind: "look", clue: "seed-warmth", look: "Sacks of dawn-bell seed stacked by the stall. The print on every sack reads the same: SOW WARM, OR THEY SLEEP THROUGH SPRING." },
+  { id: "market-bunting", room: "market", x: 320, y: 112, w: 130, h: 42, label: "Dawn Bunting", standX: 420, kind: "look", look: "Paper bunting strung for dawn market, red and gold. Sef hangs it the night before, then pretends the market opens by accident." },
 
   // ---- Net-Mender's Yard ----------------------------------------------
   { id: "yard-ila", room: "yard", x: 560, y: 190, w: 115, h: 160, label: "Ila the Net-Mender", standX: 690, kind: "talk", npc: "ila", look: "Ila mends nets and holds strong views on brass. Both are storm-related." },
   { id: "yard-nets", room: "yard", x: 150, y: 110, w: 330, h: 190, label: "Fishing Nets", standX: 320, kind: "look", clue: "clapper-in-nets", look: "Something heavy snagged in the nets last week, Ila said. Something that rang when the wind shook it." },
   { id: "yard-exit-market", room: "yard", x: 1150, y: 230, w: 110, h: 130, label: "Lane to Market Row", standX: 1150, kind: "exit", to: "market", look: "Back to the lanterns of Market Row." },
+  { id: "yard-mended-net", room: "yard", x: 700, y: 148, w: 164, h: 150, label: "Mended Net", standX: 782, kind: "look", clue: "net-knots", look: "Last spring's torn net, mended with double knots and a patch of green twine. Ila's work held through the gale that tore the singles beside it." },
 
   // ---- Tea Barge -------------------------------------------------------
   { id: "barge-noor", room: "barge", x: 820, y: 185, w: 115, h: 160, label: "Captain Noor", standX: 800, kind: "talk", npc: "noor", look: "Captain Noor pours tea for the whole harbour and keeps the copper key on her belt." },
@@ -37,6 +41,7 @@ export const HOTSPOTS = [
   { id: "barge-scarf", room: "barge", x: 1020, y: 250, w: 100, h: 55, label: "Silk Scarf", standX: 1050, kind: "take", item: "silk-scarf", look: "A silk scarf left by a passenger. It smells of woodsmoke, which bees find calming." },
   { id: "barge-exit-market", room: "barge", x: 20, y: 230, w: 100, h: 130, label: "Gangplank to Market", standX: 120, kind: "exit", to: "market", look: "Back across the gangplank to Market Row." },
   { id: "barge-exit-garden", room: "barge", x: 1150, y: 60, w: 110, h: 120, label: "Rope Bridge to Garden", standX: 1140, kind: "exit", to: "garden", look: "A rope bridge to Moss's rooftop garden, swaying over the cloud-sea." },
+  { id: "barge-tea-chest", room: "barge", x: 698, y: 262, w: 84, h: 44, label: "Tea Chest", standX: 738, kind: "look", clue: "tea-leaf", look: "Noor's tea chest, stencilled in her own hand: CLOUD-LEAF, RAINWATER, NOTHING ELSE. The harbour's great secret, printed on the box." },
 
   // ---- Clock Vault -----------------------------------------------------
   { id: "vault-keeper", room: "vault", x: 300, y: 190, w: 115, h: 160, label: "Keeper Anselm", standX: 430, kind: "talk", npc: "keeper", look: "Anselm winds the vault clock and believes, firmly, whatever he was last told about it." },
@@ -44,6 +49,7 @@ export const HOTSPOTS = [
   { id: "vault-bell", room: "vault", x: 850, y: 90, w: 150, h: 150, label: "Vault Bell", standX: 920, kind: "use", look: "The vault bell rings the hour the clock believes in. Set the clock true, and the bell follows." },
   { id: "vault-chart-table", room: "vault", x: 1030, y: 260, w: 140, h: 60, label: "Chart Table", standX: 1060, kind: "look", clue: "clock-truth", look: "Anselm's notes: 'Clock drifts nine minutes a week. Reset against the Tide Chart at dawn.' He wrote it himself." },
   { id: "vault-exit-market", room: "vault", x: 20, y: 230, w: 100, h: 130, label: "Door to Market Row", standX: 120, kind: "exit", to: "market", look: "Out to Market Row, blinking in the lantern light." },
+  { id: "vault-oil-can", room: "vault", x: 768, y: 258, w: 74, h: 48, label: "Oil Can and Tins", standX: 802, kind: "look", clue: "gear-oil", look: "Anselm's oil can, still warm from his hand, beside a row of dated tins: one a week, every week, back to spring. The gear teeth shine with fresh oil." },
 
   // ---- Rooftop Garden --------------------------------------------------
   { id: "garden-moss", room: "garden", x: 240, y: 195, w: 115, h: 155, label: "Moss the Gardener", standX: 370, kind: "talk", npc: "gardener", look: "Moss grows dawn-bells and talks to bees like neighbours. The bees, mostly, listen." },
@@ -52,6 +58,7 @@ export const HOTSPOTS = [
   { id: "garden-jar", room: "garden", x: 1000, y: 270, w: 80, h: 50, label: "Bee Jar", standX: 1020, kind: "take", item: "bee-jar", look: "A jam jar with a punched lid, kept for bee errands." },
   { id: "garden-bell", room: "garden", x: 1080, y: 70, w: 140, h: 140, label: "Garden Bell (in the vines)", standX: 1090, kind: "use", look: "The garden bell hides in unopened dawn-bell vines. Pollinated flowers would pull the vines aside." },
   { id: "garden-exit-barge", room: "garden", x: 20, y: 230, w: 100, h: 130, label: "Rope Bridge to Barge", standX: 120, kind: "exit", to: "barge", look: "Back over the rope bridge to Noor's barge." },
+  { id: "garden-rain-barrel", room: "garden", x: 122, y: 258, w: 82, h: 70, label: "Rain Barrel", standX: 214, kind: "look", clue: "rain-barrel", look: "A barrel of caught cloud-rain, full to the brim. Every vine on the trellis leans toward it, thirsty as a rumour." },
 
   // ---- Dawn Gate -------------------------------------------------------
   { id: "gate-dawn-bell", room: "gate", x: 510, y: 140, w: 260, h: 195, label: "The Dawn Bell", standX: 640, kind: "use", look: "The Dawn Bell. Five tuned bells answer it, and then the sun does. Ring it when the town is ready to believe." },

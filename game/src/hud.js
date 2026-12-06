@@ -7,6 +7,7 @@ import { ITEMS, itemName } from "./items.js";
 import { scoreBreakdown, bellwrightRank } from "./scoring.js";
 import { beliefsDecided, bellsTuned, roomsVisited, BELIEF_SLOTS, BELL_IDS } from "./state.js";
 import { ROOMS } from "./rooms.js";
+import { HOTSPOTS } from "./hotspots.js";
 
 export const SCENE_H = 372;
 export const DIALOGUE_Y = 372;
@@ -28,7 +29,7 @@ export function drawRuleBanner(ctx) {
   ctx.save();
   panel(ctx, 330, 8, 620, 34, "rgba(90,44,20,0.92)");
   ctx.fillStyle = "#ffe9b8";
-  ctx.font = "bold 16px Georgia, serif";
+  ctx.font = "bold 17px Georgia, serif";
   ctx.textAlign = "center";
   ctx.fillText("RULE: Everyone believes the last thing you told them.", 640, 31);
   ctx.textAlign = "left";
@@ -39,9 +40,9 @@ export function drawCounters(ctx, state) {
   ctx.save();
   panel(ctx, 10, 8, 308, 92);
   ctx.fillStyle = "#ffe9b8";
-  ctx.font = "bold 17px Georgia, serif";
+  ctx.font = "bold 18px Georgia, serif";
   ctx.fillText(ROOMS[state.room].name.toUpperCase(), 22, 32);
-  ctx.font = "14px Georgia, serif";
+  ctx.font = "bold 15px Georgia, serif";
   ctx.fillStyle = "#f3e2c2";
   ctx.fillText(`BELIEFS SET ${beliefsDecided(state)}/${BELIEF_SLOTS.length}`, 22, 55);
   ctx.fillText(`BELLS TUNED ${bellsTuned(state)}/${BELL_IDS.length}`, 22, 75);
@@ -66,10 +67,10 @@ export function drawScorePanel(ctx, state) {
   ctx.fillStyle = "#ffe9b8";
   ctx.font = "bold 16px Georgia, serif";
   ctx.fillText("SCORE", 976, 32);
-  ctx.font = "bold 13px Georgia, serif";
+  ctx.font = "bold 14px Georgia, serif";
   ctx.fillStyle = "#f3d27a";
   ctx.fillText(bellwrightRank(state).toUpperCase(), 1040, 32);
-  ctx.font = "14px Georgia, serif";
+  ctx.font = "bold 15px Georgia, serif";
   ctx.fillStyle = "#f3e2c2";
   score.lines.forEach((line, i) => {
     ctx.fillText(line, 976, 56 + i * 19);
@@ -165,12 +166,21 @@ export function drawDialogueBar(ctx, state) {
   ctx.restore();
 }
 
-// Choice chips stack upward from the dialogue bar on the right side.
+// Choice chips stack upward from the dialogue bar, on the side opposite
+// the speaker, so no character is ever hidden behind them. The finale
+// keeps its crowd on the right, so its chips sit on the left.
 export function choiceRects(state) {
   if (!state.dialogue || !state.dialogue.choices) return [];
   const rects = [];
   const w = 520;
-  const x = 1280 - w - 14;
+  let onLeft = false;
+  if (state.dialogue.finale) {
+    onLeft = true;
+  } else if (state.dialogue.npc) {
+    const talk = HOTSPOTS.find((h) => h.kind === "talk" && h.npc === state.dialogue.npc);
+    if (talk && talk.x + talk.w / 2 >= 640) onLeft = true;
+  }
+  const x = onLeft ? 14 : 1280 - w - 14;
   let y = DIALOGUE_Y - 12;
   const choices = state.dialogue.choices;
   for (let i = choices.length - 1; i >= 0; i--) {
