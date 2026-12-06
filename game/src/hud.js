@@ -104,7 +104,11 @@ export function drawHotspotLabel(ctx, hotspot) {
   ctx.font = "bold 14px Georgia, serif";
   const w = ctx.measureText(label).width + 22;
   const x = Math.max(6, Math.min(1280 - w - 6, cx - w / 2));
-  const y = Math.max(48, hotspot.y - 30);
+  let y = Math.max(48, hotspot.y - 30);
+  // Keep chips clear of the counters and score panels along the top edge:
+  // a label that would slide under either panel drops below its hotspot.
+  const underTopPanel = y < 132 && (x < 330 || x + w > 950);
+  if (underTopPanel) y = Math.min(SCENE_H - 34, hotspot.y + hotspot.h + 8);
   panel(ctx, x, y, w, 26, "rgba(255,244,214,0.96)");
   ctx.fillStyle = "#3a2410";
   ctx.textAlign = "center";
@@ -187,7 +191,8 @@ export function drawChoices(ctx, state) {
     ctx.font = "bold 14px Georgia, serif";
     ctx.fillText(`${i + 1}.`, r.x + 10, r.y + 25);
     ctx.font = "14px Georgia, serif";
-    const lines = wrapText(ctx, r.choice.text, r.w - 46);
+    const badgeRoom = r.choice.belief ? 60 : 0;
+    const lines = wrapText(ctx, r.choice.text, r.w - 46 - badgeRoom);
     lines.slice(0, 2).forEach((line, li) => {
       ctx.fillText(line, r.x + 34, r.y + 17 + li * 15);
     });
@@ -342,9 +347,6 @@ export function drawInventory(ctx, state) {
   ctx.moveTo(0, INVENTORY_Y + 1);
   ctx.lineTo(1280, INVENTORY_Y + 1);
   ctx.stroke();
-  ctx.fillStyle = "#f3d27a";
-  ctx.font = "bold 12px Georgia, serif";
-  ctx.fillText("SATCHEL", 12, INVENTORY_Y + 52 - 44 + 44);
   const rects = inventoryRects(state);
   if (rects.length === 0) {
     ctx.fillStyle = "#c9b896";

@@ -47,7 +47,7 @@ function stageCover(state) {
     text: "One bell left, Wren, and it is mine. Tell me when dawn is, and make it convincing.",
     choices: availableChoices(state, "sef"),
   };
-  state.forcedLabels = ["market-sef", "market-bell", "market-board"];
+  state.forcedLabels = ["market-sef", "market-bell", "market-vault-door"];
 }
 
 function stageBarge(state) {
@@ -124,7 +124,7 @@ function stageClimax(state) {
     text: "Five bells answer. The sun is listening. What will Ternwick believe at sunrise?",
     choices: FINALE_CHOICES,
   };
-  state.forcedLabels = ["gate-dawn-bell", "gate-view"];
+  state.forcedLabels = ["gate-dawn-bell", "gate-exit-loft"];
 }
 
 export function applyStaging(state, shotName) {

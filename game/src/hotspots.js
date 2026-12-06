@@ -54,7 +54,7 @@ export const HOTSPOTS = [
   { id: "garden-exit-barge", room: "garden", x: 20, y: 230, w: 100, h: 130, label: "Rope Bridge to Barge", standX: 120, kind: "exit", to: "barge", look: "Back over the rope bridge to Noor's barge." },
 
   // ---- Dawn Gate -------------------------------------------------------
-  { id: "gate-dawn-bell", room: "gate", x: 500, y: 40, w: 280, h: 240, label: "The Dawn Bell", standX: 640, kind: "use", look: "The Dawn Bell. Five tuned bells answer it, and then the sun does. Ring it when the town is ready to believe." },
+  { id: "gate-dawn-bell", room: "gate", x: 510, y: 140, w: 260, h: 195, label: "The Dawn Bell", standX: 640, kind: "use", look: "The Dawn Bell. Five tuned bells answer it, and then the sun does. Ring it when the town is ready to believe." },
   { id: "gate-view", room: "gate", x: 900, y: 80, w: 260, h: 170, label: "Cloud-Sea View", standX: 1000, kind: "look", clue: "sunrise-near", look: "The cloud-sea is turning gold at the edges. Whatever the town believes at sunrise, it will believe all day." },
   { id: "gate-exit-loft", room: "gate", x: 20, y: 230, w: 110, h: 130, label: "Ladder to Bell Loft", standX: 130, kind: "exit", to: "loft", look: "Down the ladder to Odo's loft." },
 ];

@@ -408,14 +408,15 @@ export function paintGate(ctx, state, t) {
   ctx.arc(640, 306, 58, 0, Math.PI * 2);
   ctx.fill();
   cloudSea(ctx, 300, 1280, 37);
-  // stone gate pillars
+  // stone gate pillars and the long beam the five answering bells hang from
   ctx.fillStyle = "#8a6a52";
-  ctx.fillRect(430, 60, 54, 280);
-  ctx.fillRect(796, 60, 54, 280);
-  ctx.fillRect(430, 40, 420, 30);
+  ctx.fillRect(430, 120, 54, 220);
+  ctx.fillRect(796, 120, 54, 220);
+  ctx.fillRect(220, 44, 840, 16);
+  ctx.fillRect(430, 100, 420, 24);
   ctx.strokeStyle = "rgba(60,40,20,0.4)";
   ctx.lineWidth = 2;
-  for (let y = 90; y < 330; y += 34) {
+  for (let y = 150; y < 330; y += 34) {
     ctx.beginPath();
     ctx.moveTo(430, y);
     ctx.lineTo(484, y);
@@ -424,26 +425,32 @@ export function paintGate(ctx, state, t) {
     ctx.stroke();
   }
   ctx.fillStyle = "#3a2a18";
-  ctx.font = "bold 19px Georgia, serif";
+  ctx.font = "bold 17px Georgia, serif";
   ctx.textAlign = "center";
-  ctx.fillText("DAWN GATE", 640, 62);
+  ctx.fillText("DAWN GATE", 640, 118);
   ctx.textAlign = "left";
-  // the Dawn Bell
-  bellShape(ctx, 530, 84, 220, 200, "#e0aa3e", false);
-  // five answering bells along the arch, lit as they tune
+  // five answering bells along the beam, lit gold as they tune
   const bellOrder = ["loft", "market", "barge", "vault", "garden"];
   bellOrder.forEach((id, i) => {
-    const bx = 330 + i * 150;
+    const bx = 330 + i * 145;
     const tuned = state.bells[id];
-    bellShape(ctx, bx, 108, 62, 62, tuned ? "#f3d27a" : "#9a8a7a", tuned);
+    ctx.strokeStyle = "#5a3a22";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(bx + 27, 58);
+    ctx.lineTo(bx + 27, 76);
+    ctx.stroke();
+    bellShape(ctx, bx, 76, 54, 54, tuned ? "#f3d27a" : "#9a8a7a", tuned);
     ctx.fillStyle = tuned ? "#5a3a10" : "#6a5a4a";
     ctx.font = "bold 12px Georgia, serif";
     ctx.textAlign = "center";
-    ctx.fillText(id.toUpperCase(), bx + 31, 190);
+    ctx.fillText(id.toUpperCase(), bx + 27, 148);
     ctx.textAlign = "left";
   });
-  // banners
-  for (const [bx, colour] of [[250, "#c9553e"], [980, "#2e7d74"]]) {
+  // the Dawn Bell, hung clear below the answering row
+  bellShape(ctx, 540, 168, 200, 162, "#e0aa3e", false);
+  // banners at the outer edges
+  for (const [bx, colour] of [[130, "#c9553e"], [1090, "#2e7d74"]]) {
     ctx.fillStyle = colour;
     ctx.beginPath();
     ctx.moveTo(bx, 70);

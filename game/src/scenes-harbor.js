@@ -208,7 +208,7 @@ export function paintMarket(ctx, state, t) {
   ctx.stroke();
   ctx.fillStyle = "#f3d27a";
   ctx.font = "bold 12px Georgia, serif";
-  ctx.fillText(state.flags.vaultOpen ? "VAULT OPEN" : "CLOCK VAULT", 148, 122);
+  ctx.fillText(state.flags.vaultOpen ? "VAULT OPEN" : "CLOCK VAULT", 150, 152);
   // lanterns strung over the row
   ctx.strokeStyle = "rgba(90,58,34,0.7)";
   ctx.lineWidth = 2;
@@ -217,9 +217,9 @@ export function paintMarket(ctx, state, t) {
   ctx.quadraticCurveTo(640, 120, 1280, 50);
   ctx.stroke();
   for (const lx of [180, 420, 660, 900, 1140]) lantern(ctx, lx, 84 + (lx % 3) * 6, t, 0.85);
-  // background shoppers for depth
-  drawFigure(ctx, 180, 340, { skin: "#6a4a30", coat: "#8a6a9e", skirt: "#6a4a7e", hair: "#1a120a", hat: "scarf", mood: "smile", scale: 0.82 });
-  drawFigure(ctx, 1080, 338, { skin: "#e8b88a", coat: "#4a7a8a", trousers: "#3a3a4a", hair: "#5a3a22", hat: "straw", mood: "joy", scale: 0.8 });
+  // background shoppers for depth, kept clear of the vault door and board
+  drawFigure(ctx, 92, 342, { skin: "#6a4a30", coat: "#8a6a9e", skirt: "#6a4a7e", hair: "#1a120a", hat: "scarf", mood: "smile", scale: 0.82 });
+  drawFigure(ctx, 1196, 340, { skin: "#e8b88a", coat: "#4a7a8a", trousers: "#3a3a4a", hair: "#5a3a22", hat: "straw", mood: "joy", scale: 0.8 });
   drawFigure(ctx, 487, 350, {
     skin: "#a06a42", coat: "#a83e2e", trim: "#f3d27a", trousers: "#5a3a2a",
     hair: "#2a1a10", hat: "turban", mood: state.beliefs["sef.dawn"].decided ? "joy" : "stern",
