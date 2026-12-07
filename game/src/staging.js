@@ -1,11 +1,15 @@
 // Screenshot staging: saved late-game states reached with ?shot=<name>.
 // Each state is a moment a real player passes through — beliefs decided,
 // bells tuned, satchel full — arranged so a still frame sells the game:
-// cover (Market Row dialogue), barge (combining objects), board (the
-// Sayings Journal at 17/18), climax (the Dawn Gate ending, bells lit).
+// cover (Market Row dialogue, a belief toast still on screen), barge
+// (combining objects, a medal just earned), board (the Sayings Journal
+// at 17/18 with its medal wall), climax (the Dawn Gate ending, bells lit,
+// all three ringings named). Medals are settled by checkMedals, never
+// faked: each staged state earns exactly what its deeds earn.
 
 import { giveItem, setBelief } from "./state.js";
 import { DIALOGUES, availableChoices } from "./dialogue.js";
+import { checkMedals } from "./medals.js";
 
 function decide(state, slot, kind, text) {
   setBelief(state, slot, kind, text);
@@ -43,14 +47,21 @@ function stageCover(state) {
   decide(state, "keeper.clock", "lie", "The clock is perfect and said so.");
   decide(state, "gardener.bees", "lie", "Bees sting only liars.");
   state.bells = { loft: true, market: false, barge: true, vault: true, garden: true };
-  state.baseScore = 4650;
+  state.baseScore = 465000;
+  state.stats.combos = 2;
+  state.scoreLog = [{ kind: "truth", label: "told Captain Noor", points: 12000 }];
+  state.toast = {
+    title: "BELIEF SET — CAPTAIN NOOR NOW BELIEVES",
+    body: '"Harbour tea is cloud-leaf and rainwater."  TRUTH +12,000 x3.00 = 36,000',
+    until: Number.POSITIVE_INFINITY,
+  };
   state.dialogue = {
     npc: "sef",
     speaker: DIALOGUES.sef.speaker,
     text: "One bell left, Wren, and it is mine. Tell me when dawn is, and make it convincing.",
     choices: availableChoices(state, "sef"),
   };
-  state.forcedLabels = ["market-sef", "market-bell", "market-vault-door"];
+  state.forcedLabels = ["market-sef", "market-vault-door"];
 }
 
 function stageBarge(state) {
@@ -63,7 +74,7 @@ function stageBarge(state) {
     kettleFilled: true, jarCalmed: true, vaultOpen: true, clockSet: true, clapperFitted: true,
   });
   state.taken = { "loft-tablet": true, "loft-thimble": true, "market-ribbon": true, "market-seeds": true, "barge-kettle": true, "barge-scarf": true, "garden-jar": true };
-  state.clues = { "frayed-rope": "x", "dawn-coming": "x", "clapper-in-nets": "x", "market-rule": "x", "tea-leaf": "x" };
+  state.clues = { "frayed-rope": "x", "dawn-coming": "x", "clapper-in-nets": "x", "market-rule": "x", "tea-leaf": "x", "seed-warmth": "x" };
   decide(state, "odo.curse", "truth", "The rope frayed; there is no curse.");
   decide(state, "ila.brass", "truth", "Brass in a net is lost property, not weather.");
   decide(state, "ila.storm", "lie", "A spoon rung at midnight called the storm.");
@@ -74,7 +85,14 @@ function stageBarge(state) {
   decide(state, "keeper.clock", "lie", "The clock is perfect and said so.");
   decide(state, "gardener.bees", "lie", "Bees sting only liars.");
   state.bells = { loft: true, market: true, barge: false, vault: true, garden: false };
-  state.baseScore = 3400;
+  state.baseScore = 340000;
+  state.stats.combos = 1;
+  state.scoreLog = [{ kind: "clue", label: "clue: seed-warmth", points: 4000 }];
+  state.toast = {
+    title: "MEDAL EARNED — SHARP EYES",
+    body: "Read six clues. Medals 5/12 — see the journal wall (J).",
+    until: Number.POSITIVE_INFINITY,
+  };
   state.combineFirst = "kettle";
   state.dialogue = {
     npc: "noor",
@@ -93,8 +111,9 @@ function stageBoard(state) {
   decide(state, "gardener.dawn", "lie", "The garden wakes at Moss's whistle.");
   visitAll(state, ["gate"]);
   state.bells = { loft: true, market: true, barge: true, vault: true, garden: false };
-  state.baseScore = 5300;
+  state.baseScore = 530000;
   state.dialogue = null;
+  state.toast = null;
   state.showJournal = true;
   state.forcedLabels = [];
 }
@@ -129,7 +148,9 @@ function stageClimax(state) {
   decide(state, "gardener.bees", "lie", "Bees sting only liars.");
   decide(state, "gardener.dawn", "lie", "The garden wakes at Moss's whistle.");
   state.bells = { loft: true, market: true, barge: true, vault: true, garden: true };
-  state.baseScore = 5850;
+  state.baseScore = 585000;
+  state.stats.combos = 3;
+  state.scoreLog = [{ kind: "ending", label: "rang the Dawn Bell", points: 50000 }];
   state.dialogue = null;
   state.ending = "dawn-chorus";
   state.forcedLabels = [];
@@ -152,5 +173,6 @@ export function applyStaging(state, shotName) {
     default:
       break;
   }
+  checkMedals(state);
   return state;
 }

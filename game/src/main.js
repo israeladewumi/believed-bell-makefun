@@ -4,20 +4,21 @@
 // clicking it again starts a combination with a second object.
 
 import { createState, giveItem, removeItem, setBelief, addClue, bellsTuned } from "./state.js";
-import { award, totalScore } from "./scoring.js";
+import { award, totalScore, scoreMultiplier, formatScore } from "./scoring.js";
+import { checkMedals, medalsEarned, MEDAL_TOTAL } from "./medals.js";
 import { ROOMS } from "./rooms.js";
 import { HOTSPOTS, hotspotsInRoom, hotspotById, hotspotAt } from "./hotspots.js";
 import { ITEMS, findCombination, itemName } from "./items.js";
 import { DIALOGUES, availableChoices } from "./dialogue.js";
 import { useHotspot, useItemOn, applyDialogueEffect } from "./puzzles.js";
 import { FINALE_CHOICES, resolveEnding, drawEnding } from "./endings.js";
-import { drawWren } from "./paint.js";
+import { drawWren, drawPaperGrain, drawVignette } from "./paint.js";
 import { paintLoft, paintMarket, paintYard } from "./scenes-harbor.js";
 import { paintBarge, paintVault, paintGarden, paintGate } from "./scenes-interior.js";
 import {
   SCENE_H, INVENTORY_Y, drawRuleBanner, drawCounters, drawScorePanel,
   drawHotspotMarkers, drawHotspotLabel, drawDialogueBar, drawChoices,
-  choiceRects, drawInventory, inventoryRects,
+  choiceRects, drawInventory, inventoryRects, drawToast,
 } from "./hud.js";
 import { drawJournal } from "./journal.js";
 import { applyStaging } from "./staging.js";
@@ -47,6 +48,25 @@ function say(speaker, text) {
   state.messageUntil = performance.now() + 9000;
 }
 
+// Toasts announce the rule paying off: a belief just written into a
+// neighbour, a medal just earned. Six seconds on screen, then gone.
+function showToast(title, body) {
+  state.toast = { title, body, until: performance.now() + 6000 };
+}
+
+// After any deed, settle the medal wall and announce fresh honours.
+function refreshProgress() {
+  const fresh = checkMedals(state);
+  if (fresh.length > 0) {
+    const medal = fresh[fresh.length - 1];
+    showToast(
+      `MEDAL EARNED — ${medal.name.toUpperCase()}`,
+      `${medal.hint}. Medals ${medalsEarned(state)}/${MEDAL_TOTAL} — see the journal wall (J).`,
+    );
+  }
+  return fresh;
+}
+
 function travel(roomId) {
   const from = state.room;
   state.room = roomId;
@@ -61,6 +81,7 @@ function travel(roomId) {
   state.playerX = reverse ? reverse.standX : 640;
   state.playerTargetX = state.playerX;
   state.pendingAction = null;
+  refreshProgress();
 }
 
 function openDialogue(npcId) {
@@ -104,6 +125,7 @@ function performHotspot(hotspot) {
   if (state.ending) return;
   if (state.selectedItem && hotspot.kind !== "exit") {
     handleResult(useItemOn(state, state.selectedItem, hotspot.id));
+    refreshProgress();
     return;
   }
   switch (hotspot.kind) {
@@ -118,6 +140,7 @@ function performHotspot(hotspot) {
       }
       state.taken[hotspot.id] = true;
       giveItem(state, hotspot.item);
+      state.stats.takes += 1;
       award(state, "take", `took the ${itemName(hotspot.item)}`);
       say("Wren", `Taken: ${itemName(hotspot.item)}. ${ITEMS[hotspot.item].look}`);
       break;
@@ -140,6 +163,7 @@ function performHotspot(hotspot) {
     default:
       say("Wren", hotspot.look ?? "Nothing happens.");
   }
+  refreshProgress();
 }
 
 function walkToAndAct(hotspot) {
@@ -169,6 +193,7 @@ function chooseDialogue(choice) {
     }
     state.dialogue = null;
     resolveEnding(state, choice.id);
+    checkMedals(state);
     return;
   }
   const npcId = state.dialogue.npc;
@@ -178,7 +203,13 @@ function chooseDialogue(choice) {
     setBelief(state, choice.belief.slot, choice.belief.kind, choice.belief.text);
     if (choice.belief.kind === "truth") state.truths += 1;
     else state.lies += 1;
-    award(state, choice.belief.kind, `told ${tree.speaker}`);
+    const points = award(state, choice.belief.kind, `told ${tree.speaker}`);
+    checkMedals(state);
+    const mult = scoreMultiplier(state);
+    showToast(
+      `BELIEF SET — ${tree.speaker.toUpperCase()} NOW BELIEVES`,
+      `"${choice.belief.text}"  ${choice.belief.kind.toUpperCase()} +${formatScore(points)} x${mult.toFixed(2)} = ${formatScore(Math.round(points * mult))}`,
+    );
   }
   if (choice.effect) effectText = applyDialogueEffect(state, choice.effect);
   state.dialogue = {
@@ -207,8 +238,10 @@ function attemptCombine(firstId, secondId) {
   for (const consumed of combo.consumes) removeItem(state, consumed);
   if (combo.makes) giveItem(state, combo.makes);
   if (combo.setsFlag) state.flags[combo.setsFlag] = true;
+  state.stats.combos += 1;
   award(state, "combo", `combined ${itemName(firstId)} + ${itemName(secondId)}`);
   say("Wren", combo.text);
+  refreshProgress();
 }
 
 function clickInventory(itemId) {
@@ -318,7 +351,7 @@ canvas.addEventListener("keydown", (event) => {
   } else if (event.key === "r" || event.key === "R") {
     if (state.ending) {
       state = createState();
-      say("Wren", "Dawn again. Five bells, twelve beliefs, and everything you say will be believed.");
+      say("Wren", "Dawn again. Five bells, eighteen beliefs, twelve medals, and everything you say will be believed.");
     }
   } else if (/^[1-9]$/.test(event.key) && state.dialogue) {
     const idx = Number(event.key) - 1;
@@ -347,6 +380,7 @@ function frame(now) {
     }
   }
   if (state.message && now > state.messageUntil && !state.dialogue) state.message = null;
+  if (state.toast && now > state.toast.until) state.toast = null;
   // render
   const room = ROOMS[state.room];
   PAINTERS[room.painter](ctx, state, t);
@@ -366,8 +400,11 @@ function frame(now) {
   drawDialogueBar(ctx, state);
   drawChoices(ctx, state);
   drawInventory(ctx, state);
+  if (!state.ending) drawToast(ctx, state);
   if (state.showJournal) drawJournal(ctx, state);
   if (state.ending) drawEnding(ctx, state);
+  drawVignette(ctx);
+  drawPaperGrain(ctx);
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
@@ -441,6 +478,18 @@ function runPlaytest() {
     const finale = state.dialogue?.choices.find((c) => c.id === "ring-truth");
     chooseDialogue(finale);
     check("dawn chorus ending", state.ending === "dawn-chorus");
+    check("medals earned on the honest route", medalsEarned(state) >= 7);
+    check("score in the millions", totalScore(state) >= 1000000);
+    // the other two ringings, resolved on fresh states
+    const soft = createState();
+    soft.lies = 5;
+    check("quiet bell reachable", resolveEnding(soft, "ring-soft") === "quiet-bell");
+    const claimed = createState();
+    check("lie ending reachable", resolveEnding(claimed, "ring-lie") === "lie-that-rang");
+    const outnumbered = createState();
+    outnumbered.truths = 1;
+    outnumbered.lies = 9;
+    check("truth outnumbered stays quiet", resolveEnding(outnumbered, "ring-truth") === "quiet-bell");
   } catch (err) {
     steps.push(`ERROR ${err.message}`);
   }
@@ -450,10 +499,11 @@ function runPlaytest() {
     score: totalScore(state),
     truths: state.truths,
     lies: state.lies,
+    medals: medalsEarned(state),
     steps,
   };
   window.__playtest = result;
-  document.title = `PLAYTEST bells=${result.bells} ending=${result.ending} score=${result.score}`;
+  document.title = `PLAYTEST bells=${result.bells} ending=${result.ending} score=${result.score} medals=${result.medals}`;
 }
 
 window.__bell = { get state() { return state; }, performHotspot, travel };

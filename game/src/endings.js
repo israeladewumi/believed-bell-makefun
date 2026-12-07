@@ -3,7 +3,16 @@
 // and whether the town's beliefs were built on truths or lies — decides
 // what Ternwick believes at sunrise, and therefore all day.
 
-import { award, totalScore, bellwrightRank, scoreBreakdown } from "./scoring.js";
+import { award, totalScore, bellwrightRank, scoreBreakdown, formatScore } from "./scoring.js";
+import { medalsEarned, MEDAL_TOTAL } from "./medals.js";
+
+// The three ringings, named on the ending screen so a finished player
+// can see exactly what the other mornings would have believed.
+export const ENDING_CARDS = [
+  { id: "dawn-chorus", name: "THE DAWN CHORUS", how: "Ring true, with truths ahead of lies" },
+  { id: "quiet-bell", name: "THE QUIET BELL", how: "Ring softly, or true with a half-lied town" },
+  { id: "lie-that-rang", name: "THE LIE THAT RANG", how: "Claim the sunrise as your own" },
+];
 
 export const FINALE_CHOICES = [
   {
@@ -48,6 +57,20 @@ export function resolveEnding(state, choiceId) {
   return endingId;
 }
 
+function wrapEndingText(ctx, text, maxWidth) {
+  const lines = [];
+  let line = "";
+  for (const word of text.split(" ")) {
+    const test = line ? `${line} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = word;
+    } else line = test;
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
 export function drawEnding(ctx, state) {
   const ending = ENDINGS[state.ending];
   if (!ending) return;
@@ -59,37 +82,56 @@ export function drawEnding(ctx, state) {
   ctx.strokeStyle = "#d9a441";
   ctx.lineWidth = 3;
   ctx.beginPath();
-  ctx.roundRect(230, 154, 820, 300, 16);
+  ctx.roundRect(215, 126, 850, 338, 16);
   ctx.fill();
   ctx.stroke();
   ctx.fillStyle = "#3a2410";
   ctx.font = "bold 30px Georgia, serif";
   ctx.textAlign = "center";
-  ctx.fillText(ending.title, 640, 198);
+  ctx.fillText(ending.title, 640, 166);
   ctx.font = "15px Georgia, serif";
-  const words = ending.body.split(" ");
-  const lines = [];
-  let line = "";
-  for (const word of words) {
-    const test = line ? `${line} ${word}` : word;
-    if (ctx.measureText(test).width > 740 && line) {
-      lines.push(line);
-      line = word;
-    } else line = test;
-  }
-  if (line) lines.push(line);
-  lines.forEach((l, i) => ctx.fillText(l, 640, 226 + i * 21));
-  const y = 236 + lines.length * 21 + 10;
+  const lines = wrapEndingText(ctx, ending.body, 760);
+  lines.forEach((l, i) => ctx.fillText(l, 640, 192 + i * 21));
+  const y = 202 + lines.length * 21 + 8;
   const score = scoreBreakdown(state);
-  ctx.font = "bold 15px Georgia, serif";
+  ctx.font = "bold 14.5px Georgia, serif";
   ctx.fillText(score.lines.join("    "), 640, y);
-  ctx.font = "bold 20px Georgia, serif";
-  ctx.fillText(`FINAL SCORE ${totalScore(state).toLocaleString("en-GB")}  —  ${bellwrightRank(state)}`, 640, y + 30);
+  ctx.font = "bold 21px Georgia, serif";
+  ctx.fillText(`FINAL SCORE ${formatScore(totalScore(state))}  —  ${bellwrightRank(state)}`, 640, y + 28);
   ctx.font = "14px Georgia, serif";
-  ctx.fillText(`Truths told ${state.truths}   Lies told ${state.lies}   Bells tuned 5/5`, 640, y + 54);
+  ctx.fillText(
+    `Truths told ${state.truths}   Lies told ${state.lies}   Bells tuned 5/5   Medals ${medalsEarned(state)}/${MEDAL_TOTAL}`,
+    640,
+    y + 50,
+  );
+  // the three ringings: this one lit, the other two named with their price
+  const chipY = y + 62;
+  ENDING_CARDS.forEach((card, i) => {
+    const cx = 237 + i * 274;
+    const active = card.id === state.ending;
+    ctx.fillStyle = active ? "#f3d27a" : "#efe6d0";
+    ctx.strokeStyle = active ? "#a83e2e" : "#b89a6a";
+    ctx.lineWidth = active ? 2.6 : 1.4;
+    ctx.beginPath();
+    ctx.roundRect(cx, chipY, 262, 58, 9);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#3a2410";
+    ctx.font = "bold 13px Georgia, serif";
+    ctx.fillText(active ? `★ ${card.name}` : card.name, cx + 131, chipY + 20);
+    ctx.font = active ? "bold 11px Georgia, serif" : "italic 11px Georgia, serif";
+    ctx.fillStyle = active ? "#a83e2e" : "#6a5a3e";
+    if (active) {
+      ctx.fillText("THIS RINGING", cx + 131, chipY + 38);
+    } else {
+      wrapEndingText(ctx, card.how, 240).slice(0, 2).forEach((l, li) => {
+        ctx.fillText(l, cx + 131, chipY + 36 + li * 13);
+      });
+    }
+  });
   ctx.fillStyle = "#8a6a3b";
   ctx.font = "italic 14px Georgia, serif";
-  ctx.fillText("Press R to play again. Try the other ringing.", 640, y + 78);
+  ctx.fillText("Press R to play again. Try the other ringing.", 640, chipY + 82);
   ctx.textAlign = "left";
   ctx.restore();
 }

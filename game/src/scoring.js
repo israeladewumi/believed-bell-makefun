@@ -1,18 +1,20 @@
 // Scoring for The Bell That Believes You.
 // Every deed earns base points. Each truth Wren tells raises a multiplier,
 // so honesty literally makes the whole morning worth more. The HUD prints
-// the full arithmetic: base, truth count, multiplier and total.
+// the full arithmetic: base, truth count, multiplier and total, plus the
+// most recent deed so the score always explains itself. A full honest
+// morning is worth well over a million points; a morning of lies is not.
 
 export const POINT_VALUES = {
-  clue: 40,
-  take: 25,
-  truth: 120,
-  lie: 80,
-  combo: 150,
-  useOn: 90,
-  bell: 400,
-  room: 30,
-  ending: 500,
+  clue: 4000,
+  take: 2500,
+  truth: 12000,
+  lie: 8000,
+  combo: 15000,
+  useOn: 9000,
+  bell: 40000,
+  room: 3000,
+  ending: 50000,
 };
 
 export const MULTIPLIER_PER_TRUTH = 0.25;
@@ -34,8 +36,17 @@ export function award(state, kind, label) {
   return points;
 }
 
+export function formatScore(value) {
+  return value.toLocaleString("en-GB");
+}
+
+export function lastAward(state) {
+  return state.scoreLog.length > 0 ? state.scoreLog[state.scoreLog.length - 1] : null;
+}
+
 export function scoreBreakdown(state) {
   const mult = scoreMultiplier(state);
+  const last = lastAward(state);
   return {
     base: state.baseScore,
     truths: state.truths,
@@ -43,19 +54,20 @@ export function scoreBreakdown(state) {
     multiplier: mult,
     total: totalScore(state),
     lines: [
-      `BASE ${state.baseScore.toLocaleString("en-GB")}`,
+      `BASE ${formatScore(state.baseScore)}`,
       `TRUTHS ${state.truths} x ${MULTIPLIER_PER_TRUTH} = +${(MULTIPLIER_PER_TRUTH * state.truths).toFixed(2)}`,
       `MULTIPLIER x${mult.toFixed(2)}`,
-      `TOTAL ${totalScore(state).toLocaleString("en-GB")}`,
+      `TOTAL ${formatScore(totalScore(state))}`,
+      last ? `LAST +${formatScore(last.points)} ${last.kind.toUpperCase()}` : "LAST —",
     ],
   };
 }
 
 export function bellwrightRank(state) {
   const total = totalScore(state);
-  if (total >= 8000) return "Dawn Bellwright";
-  if (total >= 5500) return "Master Ringer";
-  if (total >= 3500) return "Bellwright";
-  if (total >= 1800) return "Rope Hand";
+  if (total >= 800000) return "Dawn Bellwright";
+  if (total >= 550000) return "Master Ringer";
+  if (total >= 350000) return "Bellwright";
+  if (total >= 180000) return "Rope Hand";
   return "Bell Polisher";
 }

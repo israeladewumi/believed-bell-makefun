@@ -50,6 +50,9 @@ export function createState() {
     scoreLog: [],
     journal: [],
     clues: {},
+    stats: { combos: 0, takes: 0 },
+    medals: {},
+    toast: null,
     flags: {
       kettleFilled: false,
       jarCalmed: false,
@@ -86,6 +89,14 @@ export function bellsTuned(state) {
 
 export function roomsVisited(state) {
   return Object.keys(state.flags.visited).length;
+}
+
+export function cluesFound(state) {
+  return Object.keys(state.clues).length;
+}
+
+export function beliefsOfKind(state, kind) {
+  return BELIEF_SLOTS.filter((slot) => state.beliefs[slot.id].decided && state.beliefs[slot.id].kind === kind).length;
 }
 
 export function setBelief(state, slotId, kind, text) {

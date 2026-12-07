@@ -2,7 +2,8 @@
 // Every scene is drawn in code on canvas: gradients, hatching and speckled
 // grain give the flat shapes a hand-painted, storybook warmth. Figures are
 // built from silhouettes first (hat, beard, braid, scarf) so each neighbour
-// reads at a glance, then given faces.
+// reads at a glance, then given faces. A paper grain and vignette finish
+// every frame, so stills read like printed storybook plates.
 
 export function makeRng(seed) {
   let s = seed >>> 0;
@@ -491,5 +492,35 @@ export function gull(ctx, x, y, scale = 1) {
   ctx.arc(x - 10 * scale, y, 10 * scale, Math.PI * 1.1, Math.PI * 1.9);
   ctx.arc(x + 10 * scale, y, 10 * scale, Math.PI * 1.1, Math.PI * 1.9);
   ctx.stroke();
+  ctx.restore();
+}
+
+// A fixed paper grain over the whole frame: the same seeded speckle every
+// frame, so the picture feels printed rather than rendered. Drawn last,
+// at whisper alpha, over scene and HUD alike.
+export function drawPaperGrain(ctx, w = 1280, h = 480) {
+  const rng = makeRng(20261207);
+  ctx.save();
+  for (let i = 0; i < 900; i++) {
+    const px = rng() * w;
+    const py = rng() * h;
+    const r = 0.5 + rng() * 1.3;
+    ctx.fillStyle = rng() > 0.5 ? "rgba(90,58,30,0.05)" : "rgba(255,248,230,0.05)";
+    ctx.beginPath();
+    ctx.arc(px, py, r, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+// A soft dawn vignette: corners fall gently into shadow so the eye (and
+// the thumbnail) lands on the lit middle of the scene.
+export function drawVignette(ctx, w = 1280, h = 480) {
+  ctx.save();
+  const g = ctx.createRadialGradient(w / 2, h / 2, h * 0.42, w / 2, h / 2, w * 0.62);
+  g.addColorStop(0, "rgba(43,26,12,0)");
+  g.addColorStop(1, "rgba(43,26,12,0.22)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, w, h);
   ctx.restore();
 }

@@ -1,7 +1,9 @@
 // Painted scenes for Ternwick's far side: Captain Noor's tea barge, the
 // Clock Vault, Moss's rooftop garden, and the Dawn Gate where the town
 // decides what sunrise means. State shows in the paint: a steamed bell
-// shines, a set clock steadies, pollinated flowers open gold.
+// shines, a set clock steadies, pollinated flowers open gold. Small
+// hand-made details (a cross-stitched sail patch, dated oil tins) keep
+// every room feeling lived in at thumbnail size.
 
 import { dawnSky, speckle, hatch, cloudSea, lantern, bellShape, drawFigure, woodenFloor, makeRng, airship, bunting, crateStack, gull } from "./paint.js";
 
@@ -53,12 +55,32 @@ export function paintBarge(ctx, state, t) {
     ctx.lineTo(635 + 485 * u, 34 + 266 * u);
     ctx.stroke();
   }
-  ctx.fillStyle = "#e8d3ac";
+  ctx.fillStyle = "#dfc491";
   ctx.fillRect(716, 118, 44, 34);
-  ctx.strokeStyle = "#a8763a";
+  ctx.strokeStyle = "#8a5a2a";
+  ctx.lineWidth = 1.8;
   ctx.setLineDash([4, 3]);
   ctx.strokeRect(716, 118, 44, 34);
   ctx.setLineDash([]);
+  // cross-stitches holding the patch, and a tea-leaf sewn at its heart
+  ctx.strokeStyle = "#a83e2e";
+  ctx.lineWidth = 1.6;
+  for (const sx of [724, 738, 752]) {
+    ctx.beginPath();
+    ctx.moveTo(sx - 3, 123);
+    ctx.lineTo(sx + 3, 129);
+    ctx.moveTo(sx + 3, 123);
+    ctx.lineTo(sx - 3, 129);
+    ctx.moveTo(sx - 3, 143);
+    ctx.lineTo(sx + 3, 149);
+    ctx.moveTo(sx + 3, 143);
+    ctx.lineTo(sx - 3, 149);
+    ctx.stroke();
+  }
+  ctx.fillStyle = "#5f9e3f";
+  ctx.beginPath();
+  ctx.ellipse(738, 136, 7, 4, -0.5, 0, Math.PI * 2);
+  ctx.fill();
   // lanterns hung along the rigging
   lantern(ctx, 430, 196, t, 0.7);
   lantern(ctx, 845, 190, t, 0.7);

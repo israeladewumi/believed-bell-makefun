@@ -1,6 +1,7 @@
-// Every clickable thing in Ternwick, room by room.
+// Every clickable thing in Ternwick, room by room: 48 hotspots in all.
 // A hotspot says where it sits, what its label reads, where Wren stands to
 // use it, and what kind of answer it gives: look, take, talk, exit or use.
+// Twelve of them carry a readable clue (CLUE_IDS below).
 
 export const HOTSPOTS = [
   // ---- Bell Loft -------------------------------------------------------
@@ -65,6 +66,11 @@ export const HOTSPOTS = [
   { id: "gate-view", room: "gate", x: 900, y: 80, w: 260, h: 170, label: "Cloud-Sea View", standX: 1000, kind: "look", clue: "sunrise-near", look: "The cloud-sea is turning gold at the edges. Whatever the town believes at sunrise, it will believe all day." },
   { id: "gate-exit-loft", room: "gate", x: 20, y: 230, w: 110, h: 130, label: "Ladder to Bell Loft", standX: 130, kind: "exit", to: "loft", look: "Down the ladder to Odo's loft." },
 ];
+
+// The twelve readable clues hidden across the seven rooms. Truths stand
+// on these; the HUD counts them as CLUES x/12.
+export const CLUE_IDS = HOTSPOTS.filter((h) => h.clue).map((h) => h.clue);
+export const CLUE_TOTAL = CLUE_IDS.length;
 
 export function hotspotsInRoom(roomId) {
   return HOTSPOTS.filter((h) => h.room === roomId);

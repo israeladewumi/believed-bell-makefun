@@ -318,7 +318,7 @@ export function paintMarket(ctx, state, t) {
   ctx.fillText("the market bell.", 982, 191);
   ctx.fillText("Bell rings at", 982, 206);
   ctx.fillText("TRUE DAWN.", 982, 221);
-  // vault door, left
+  // vault door, left: green once Noor's key has turned in it
   ctx.fillStyle = state.flags.vaultOpen ? "#4a6a5a" : "#5a4a3a";
   ctx.fillRect(140, 130, 110, 220);
   ctx.strokeStyle = "#c9973f";
@@ -329,7 +329,8 @@ export function paintMarket(ctx, state, t) {
   ctx.stroke();
   ctx.fillStyle = "#f3d27a";
   ctx.font = "bold 12px Georgia, serif";
-  ctx.fillText(state.flags.vaultOpen ? "VAULT OPEN" : "CLOCK VAULT", 150, 152);
+  // lettered below the counters panel so the sign always reads whole
+  ctx.fillText(state.flags.vaultOpen ? "VAULT OPEN" : "CLOCK VAULT", 150, 172);
   // lanterns strung over the row
   ctx.strokeStyle = "rgba(90,58,34,0.7)";
   ctx.lineWidth = 2;

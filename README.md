@@ -15,9 +15,11 @@ A point-and-click adventure set in Ternwick, a sky-harbour town above the clouds
 - 48 hotspots to look at, take from, talk to and use
 - 12 inventory objects, 3 combinations (wax tablet + ribbon, kettle + seeds, scarf + bee jar) and a chain of use-on puzzles
 - 18 beliefs to set across 6 neighbours (three convictions each), every truth standing on a clue or object and every lie always available, each stamped TRUTH or LIE in the Sayings Journal (press J)
+- 12 readable clues hidden across the rooms; truths stand on them
+- 12 Bellwright medals to earn (first truth, sharp eyes, honest town, full peal and more), shown on the journal's medal wall with hints for the ones still missing
 - 5 bells to tune, then one ringing at the Dawn Gate
-- 3 endings: The Dawn Chorus, The Quiet Bell, The Lie That Rang
-- A visible score with its arithmetic on screen: base points, truth multiplier, total, and a Bellwright rank
+- 3 endings: The Dawn Chorus, The Quiet Bell, The Lie That Rang, each named on the ending screen with what the other ringings would have believed
+- A visible score with its arithmetic on screen: base points, truth multiplier, total, the most recent deed, and a Bellwright rank; every belief set is announced with its points math, and the HUD always names the next bell dawn needs
 
 ## How to play
 
@@ -25,7 +27,7 @@ Open `game/index.html` in a desktop browser, or run `node serve.ts` and visit ht
 
 - Click a glowing hotspot: Wren walks there and acts (look, take, talk, use, travel).
 - Click an object in the satchel, then a hotspot, to use it there. Click an object twice, then a second object, to combine them. Right-click anything to look at it.
-- Dialogue choices marked TRUTH or LIE write a belief into the journal. Truths usually need a clue first; lies never do.
+- Dialogue choices marked TRUTH or LIE write a belief into the journal and announce it on screen with its score math. Truths usually need a clue first; lies never do. Press J any time to see every belief, the medal wall, and the full score arithmetic.
 - Keyboard: arrow keys walk, E interacts with the nearest hotspot, 1-5 picks a dialogue line, J opens the journal, Esc closes panels, R restarts after an ending.
 
 ## Entry layout

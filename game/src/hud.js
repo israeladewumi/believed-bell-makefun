@@ -1,13 +1,14 @@
 // Heads-up display: the rule banner, progression counters, the score
-// panel with its arithmetic spelled out, hotspot labels, the dialogue bar
-// and the inventory strip. Everything the judge needs to read at a glance
-// is printed here, in every frame.
+// panel with its arithmetic spelled out, belief and medal toasts, hotspot
+// labels, the dialogue bar and the inventory strip. Everything a reader
+// needs to follow the morning is printed here, in every frame.
 
 import { ITEMS, itemName } from "./items.js";
 import { scoreBreakdown, bellwrightRank } from "./scoring.js";
-import { beliefsDecided, bellsTuned, roomsVisited, BELIEF_SLOTS, BELL_IDS } from "./state.js";
+import { beliefsDecided, bellsTuned, cluesFound, roomsVisited, BELIEF_SLOTS, BELL_IDS } from "./state.js";
 import { ROOMS } from "./rooms.js";
-import { HOTSPOTS } from "./hotspots.js";
+import { HOTSPOTS, CLUE_TOTAL } from "./hotspots.js";
+import { medalsEarned, MEDAL_TOTAL } from "./medals.js";
 
 export const SCENE_H = 372;
 export const DIALOGUE_Y = 372;
@@ -36,9 +37,26 @@ export function drawRuleBanner(ctx) {
   ctx.restore();
 }
 
+// The next thing dawn needs, in one short line: the first silent bell
+// and the belief or object that will wake it.
+export function objectiveFor(state) {
+  if (state.ending) return "Dawn has rung. Press R to play again.";
+  const next = {
+    loft: "NEXT: find the loft bell's clapper",
+    market: "NEXT: convince Sef dawn is true",
+    barge: "NEXT: steam the barge bell clean",
+    vault: "NEXT: set the vault clock true",
+    garden: "NEXT: wake the garden vines with bees",
+  };
+  for (const id of BELL_IDS) {
+    if (!state.bells[id]) return next[id];
+  }
+  return "NEXT: ring the Dawn Bell at the Dawn Gate";
+}
+
 export function drawCounters(ctx, state) {
   ctx.save();
-  panel(ctx, 10, 8, 308, 92);
+  panel(ctx, 10, 8, 308, 140);
   ctx.fillStyle = "#ffe9b8";
   ctx.font = "bold 18px Georgia, serif";
   ctx.fillText(ROOMS[state.room].name.toUpperCase(), 22, 32);
@@ -47,6 +65,10 @@ export function drawCounters(ctx, state) {
   ctx.fillText(`BELIEFS SET ${beliefsDecided(state)}/${BELIEF_SLOTS.length}`, 22, 55);
   ctx.fillText(`BELLS TUNED ${bellsTuned(state)}/${BELL_IDS.length}`, 22, 75);
   ctx.fillText(`ROOMS ${roomsVisited(state)}/7   TRUTH ${state.truths}  LIE ${state.lies}`, 22, 95);
+  ctx.fillText(`CLUES ${cluesFound(state)}/${CLUE_TOTAL}   MEDALS ${medalsEarned(state)}/${MEDAL_TOTAL}`, 22, 115);
+  ctx.font = "italic bold 12.5px Georgia, serif";
+  ctx.fillStyle = "#f3d27a";
+  ctx.fillText(objectiveFor(state), 22, 135);
   // bell pips
   BELL_IDS.forEach((id, i) => {
     ctx.fillStyle = state.bells[id] ? "#f3d27a" : "#6a5a4a";
@@ -63,7 +85,7 @@ export function drawCounters(ctx, state) {
 export function drawScorePanel(ctx, state) {
   const score = scoreBreakdown(state);
   ctx.save();
-  panel(ctx, 962, 8, 308, 116);
+  panel(ctx, 962, 8, 308, 140);
   ctx.fillStyle = "#ffe9b8";
   ctx.font = "bold 16px Georgia, serif";
   ctx.fillText("SCORE", 976, 32);
@@ -73,8 +95,29 @@ export function drawScorePanel(ctx, state) {
   ctx.font = "bold 15px Georgia, serif";
   ctx.fillStyle = "#f3e2c2";
   score.lines.forEach((line, i) => {
-    ctx.fillText(line, 976, 56 + i * 19);
+    ctx.fillText(line, 976, 53 + i * 17);
   });
+  ctx.restore();
+}
+
+// A toast is the rule paying off in public: a belief just set, a medal
+// just earned, with the points arithmetic attached. It sits under the
+// rule banner for a few seconds, then the morning moves on.
+export function drawToast(ctx, state) {
+  if (!state.toast) return;
+  ctx.save();
+  panel(ctx, 330, 48, 620, 62, "rgba(255,244,214,0.97)");
+  ctx.fillStyle = "#a83e2e";
+  ctx.font = "bold 14px Georgia, serif";
+  ctx.textAlign = "center";
+  ctx.fillText(state.toast.title, 640, 68);
+  ctx.fillStyle = "#3a2410";
+  ctx.font = "13px Georgia, serif";
+  const lines = wrapText(ctx, state.toast.body, 580);
+  lines.slice(0, 2).forEach((line, i) => {
+    ctx.fillText(line, 640, 86 + i * 15);
+  });
+  ctx.textAlign = "left";
   ctx.restore();
 }
 
@@ -108,7 +151,7 @@ export function drawHotspotLabel(ctx, hotspot) {
   let y = Math.max(48, hotspot.y - 30);
   // Keep chips clear of the counters and score panels along the top edge:
   // a label that would slide under either panel drops below its hotspot.
-  const underTopPanel = y < 132 && (x < 330 || x + w > 950);
+  const underTopPanel = y < 160 && (x < 330 || x + w > 950);
   if (underTopPanel) y = Math.min(SCENE_H - 34, hotspot.y + hotspot.h + 8);
   panel(ctx, x, y, w, 26, "rgba(255,244,214,0.96)");
   ctx.fillStyle = "#3a2410";
